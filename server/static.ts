@@ -259,6 +259,7 @@ async function renderEntityShell(req: express.Request, template: string, kind: "
   let canonical = "";
   let content = "";
   let jsonLd: Record<string, unknown>;
+  let indexable = true;
 
   if (kind === "song") {
     const song = await findSongBySlug(slug) as any;
@@ -275,6 +276,7 @@ async function renderEntityShell(req: express.Request, template: string, kind: "
   } else if (kind === "artist") {
     const artist = await findArtistBySlug(slug) as any;
     if (!artist?.songs?.length) return { status: 404, html: template };
+    indexable = artist.songs.length >= 3;
     title = `اغاني ${artist.name} Mp3 - تحميل واستماع | سمعها`;
     description = `استكشف أغاني ${artist.name} واستمع إلى النتائج المتاحة عبر سمعها.`;
     canonical = absoluteUrl(req, `/artists/${encodeURIComponent(artist.slug)}`);
@@ -297,14 +299,14 @@ async function renderEntityShell(req: express.Request, template: string, kind: "
     .replace(/<html[^>]*>/i, '<html lang="ar" dir="rtl">')
     .replace(/<title>[^<]*<\/title>/i, `<title>${escapeHtml(title)}</title>`)
     .replace(/<meta name="description" content="[^"]*"/i, `<meta name="description" content="${escapeHtml(description)}"`)
-    .replace(/<meta name="robots" content="[^"]*"/i, '<meta name="robots" content="index,follow"')
+    .replace(/<meta name="robots" content="[^"]*"/i, `<meta name="robots" content="${indexable ? "index,follow" : "noindex,follow"}"`)
     .replace(/<meta property="og:title" content="[^"]*"/i, `<meta property="og:title" content="${escapeHtml(title)}"`)
     .replace(/<meta property="og:description" content="[^"]*"/i, `<meta property="og:description" content="${escapeHtml(description)}"`)
     .replace(/<link rel="canonical"[^>]*>/i, `<link rel="canonical" href="${escapeHtml(canonical)}">`)
-    .replace("</head>", `<script type="application/ld+json" data-sm3ha-seo="true">${ld}</script></head>`)
+    .replace("</head>", `${indexable ? `<script type="application/ld+json" data-sm3ha-seo="true">${ld}</script>` : ""}</head>`)
     .replace('<div id="root"></div>', `<div id="root">${content}</div>`);
 
-  return { status: 200, html };
+  return { status: 200, html, indexable };
 }
 
 async function renderArtistsArchiveShell(req: express.Request, template: string) {
@@ -552,7 +554,7 @@ export function serveStatic(app: express.Express) {
           res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
           return res.status(404).type("html").send(renderNotFoundShell(req, template).html);
         }
-        res.setHeader("X-Robots-Tag", "index, follow");
+        res.setHeader("X-Robots-Tag", rendered.indexable === false ? "noindex, follow" : "index, follow");
         return res.status(200).type("html").send(rendered.html);
       } catch (error) {
         console.warn(`[SEO] ${kind} server render failed:`, error);
