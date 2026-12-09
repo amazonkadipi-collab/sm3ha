@@ -1,3 +1,4 @@
+import { REFERENCE_LOGO } from "@shared/referenceLogo";
 import { Link, useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
@@ -40,7 +41,7 @@ export default function Home() {
 
   return <main dir="rtl" className="reference-home mx-auto max-w-[1080px] px-4 pb-10 pt-3 sm:px-8">
     <section className="reference-hero">
-      <div className="reference-mark" aria-label="سمعها"><strong>سمعها</strong><span className="mark-orbit" aria-hidden="true">▶</span></div>
+      <div className="reference-mark"><img className="reference-logo-image reference-logo-home" src={REFERENCE_LOGO} alt="سمعها" /></div>
       <form onSubmit={submit} className="reference-search" role="search">
         <input value={query} onChange={event => setQuery(event.target.value)} placeholder="إبحث عن اغنية او البوم او فنان" aria-label="إبحث عن اغنية او البوم او فنان" />
         <button type="submit">بحث</button>
