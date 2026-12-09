@@ -13,6 +13,7 @@ describe("SEO and reference workflow contracts", () => {
     const staticRoutes = read("server/static.ts");
     expect(supabase).toContain('.contains("result_slugs", [songSlug])');
     expect(supabase).toContain('.eq("indexable", true)');
+    expect(supabase).toContain("searchableWords.has(token)");
     expect(staticRoutes).toContain("listKeywordsForSong(song.slug, 8)");
     expect(staticRoutes).toContain('aria-label="عمليات بحث مرتبطة"');
   });
