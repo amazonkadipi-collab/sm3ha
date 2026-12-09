@@ -361,7 +361,7 @@ export async function listKeywordsForSong(songSlug: string, limit = 8) {
   return (data ?? []).filter((item: any) => {
     const normalized = normalizeArabic(item.query ?? "").trim();
     if (allowedCategoryPhrases.has(normalized)) return true;
-    const tokens = normalized.split(/\\s+/).filter(Boolean);
+    const tokens = normalized.split(/\s+/).filter(Boolean);
     return tokens.length > 0 && tokens.some(token => !genericTokens.has(token));
   }).slice(0, safeLimit);
 }
