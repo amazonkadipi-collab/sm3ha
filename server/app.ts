@@ -112,7 +112,7 @@ export function createApp() {
       countIndexableKeywords(), countIndexableSongs(), countSitemapArtists(), countSitemapAlbums()
     ]);
     const groups = [
-      { name: "static", count: 4 },
+      { name: "static", count: 3 },
       { name: "keywords", count: keywords },
       { name: "songs", count: songs },
       { name: "artists", count: artists },
