@@ -224,6 +224,16 @@ async function renderKeywordShell(req: express.Request, template: string) {
     description,
     url: canonical,
     isPartOf: { "@type": "WebSite", name: "سمعها", url: absoluteUrl(req, "/") },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: songs.length,
+      itemListElement: songs.map((song, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: song.title,
+        url: absoluteUrl(req, "/song/" + encodeURIComponent(song.slug)),
+      })),
+    },
   }).replace(/</g, "\\u003c");
 
   const indexable = songs.length >= 3;
