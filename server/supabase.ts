@@ -250,12 +250,17 @@ async function saveKeyword(supabase: SupabaseClient, query: string, resultSlugs:
       const activeRows = matchedRows ?? [];
       const relevantRows = meaningfulTokens.length > 1
         ? activeRows.filter((row: any) => {
-            const haystack = normalizeArabic([
-              row.normalized_title || row.title || "",
-              row.slug || "",
-              row.artist?.name || "",
-            ].join(" "));
-            return meaningfulTokens.every(token => haystack.includes(token));
+            const searchableWords = new Set(
+              normalizeArabic([
+                row.normalized_title || row.title || "",
+                row.slug || "",
+                row.artist?.name || "",
+              ].join(" "))
+                .replace(/[^a-z0-9\u0600-\u06FF\s]/gi, " ")
+                .split(/\s+/)
+                .filter(Boolean)
+            );
+            return meaningfulTokens.every(token => searchableWords.has(token));
           })
         : activeRows;
       verifiedSlugs = relevantRows.map((row: any) => String(row.slug)).filter(Boolean).slice(0, 500);
@@ -338,6 +343,21 @@ export async function findCatalogKeyword(slug: string) {
   if (error) { console.warn("[Supabase] keyword lookup failed:", error.message); return null; } return data;
 }
 
+export async function listKeywordsForSong(songSlug: string, limit = 8) {
+  const supabase = getSupabaseAdmin();
+  if (!supabase || !songSlug) return [];
+  const safeLimit = Math.min(Math.max(Math.trunc(limit), 1), 20);
+  const { data, error } = await supabase.from("catalog_keywords")
+    .select("query,slug")
+    .eq("status", "active")
+    .eq("indexable", true)
+    .contains("result_slugs", [songSlug])
+    .order("search_count", { ascending: false })
+    .order("updated_at", { ascending: false })
+    .limit(safeLimit);
+  if (error) { console.warn("[Supabase] related keyword lookup failed:", error.message); return []; }
+  return data ?? [];
+}
 export async function setCatalogKeywordIndexable(slug: string, indexable: boolean) {
   const supabase = getSupabaseAdmin();
   if (!supabase || !slug) return false;

@@ -8,6 +8,17 @@ const root = resolve(import.meta.dirname, "..");
 const read = (relative: string) => readFileSync(resolve(root, relative), "utf8");
 
 describe("SEO and reference workflow contracts", () => {
+  it("links song detail pages to relevant indexable keyword pages", () => {
+    const supabase = read("server/supabase.ts");
+    const staticRoutes = read("server/static.ts");
+    expect(supabase).toContain('.contains("result_slugs", [songSlug])');
+    expect(supabase).toContain('.eq("indexable", true)');
+    expect(supabase).toContain("searchableWords.has(token)");
+    expect(staticRoutes).toContain("listKeywordsForSong(song.slug, 8)");
+    expect(staticRoutes).toContain('aria-label="عمليات بحث مرتبطة"');
+  });
+
+
   it("accumulates non-indexable keyword candidates without trusting them blindly", () => {
     expect(mergeKeywordResultSlugs(["song-a", "song-b"], ["song-c", "song-a"])).toEqual(["song-a", "song-b", "song-c"]);
     expect(mergeKeywordResultSlugs(null, ["song-a"])).toEqual(["song-a"]);
