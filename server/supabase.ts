@@ -374,47 +374,19 @@ export async function setCatalogKeywordIndexable(slug: string, indexable: boolea
 }
 
 export async function listSitemapKeywords(offset = 0, limit = 1000) {
-  const supabase = getSupabaseAdmin();
-  if (!supabase) return [];
+  const supabase = getSupabaseAdmin(); if (!supabase) return [];
   const safeLimit = Math.min(Math.max(Math.trunc(limit), 1), 1000);
   const safeOffset = Math.max(Math.trunc(offset), 0);
-  const required = safeOffset + safeLimit;
-  const eligible: Array<{ slug: string; updated_at: string }> = [];
-  let rawOffset = 0;
-  while (eligible.length < required) {
-    const { data, error } = await supabase.from("catalog_keywords")
-      .select("slug,query,updated_at")
-      .eq("status", "active")
-      .eq("indexable", true)
-      .order("updated_at", { ascending: false })
-      .range(rawOffset, rawOffset + 999);
-    if (error) { console.warn("[Supabase] sitemap keyword query failed:", error.message); return eligible.slice(safeOffset, required); }
-    const rows = data ?? [];
-    eligible.push(...rows.filter((row: any) => isIndexableKeywordQuery(row.query ?? "")).map((row: any) => ({ slug: row.slug, updated_at: row.updated_at })));
-    if (rows.length < 1000) break;
-    rawOffset += rows.length;
-  }
-  return eligible.slice(safeOffset, required);
+  const { data, error } = await supabase.from("catalog_keywords").select("slug,updated_at").eq("status", "active").eq("indexable", true).order("updated_at", { ascending: false }).range(safeOffset, safeOffset + safeLimit - 1);
+  if (error) { console.warn("[Supabase] sitemap keyword query failed:", error.message); return []; }
+  return data ?? [];
 }
 
 export async function countIndexableKeywords() {
-  const supabase = getSupabaseAdmin();
-  if (!supabase) return 0;
-  let offset = 0;
-  let total = 0;
-  while (true) {
-    const { data, error } = await supabase.from("catalog_keywords")
-      .select("query")
-      .eq("status", "active")
-      .eq("indexable", true)
-      .range(offset, offset + 999);
-    if (error) { console.warn("[Supabase] keyword count failed:", error.message); return total; }
-    const rows = data ?? [];
-    total += rows.filter((row: any) => isIndexableKeywordQuery(row.query ?? "")).length;
-    if (rows.length < 1000) break;
-    offset += rows.length;
-  }
-  return total;
+  const supabase = getSupabaseAdmin(); if (!supabase) return 0;
+  const { count, error } = await supabase.from("catalog_keywords").select("id", { count: "exact", head: true }).eq("status", "active").eq("indexable", true);
+  if (error) { console.warn("[Supabase] keyword count failed:", error.message); return 0; }
+  return count ?? 0;
 }
 
 export async function updateSupabaseSongStatus(slug: string, status: "available" | "removed") {
