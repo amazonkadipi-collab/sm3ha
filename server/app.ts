@@ -71,9 +71,13 @@ export function createApp() {
 
     try {
       const result = await runYouTubeAutoImport();
+      const safeFailures = (result.failures ?? []).map((failure) =>
+        failure.replace(/([?&]key=)[^&\\s]+/gi, "$1[REDACTED]").slice(0, 240)
+      );
       console.info("[YouTube auto-import] completed", {
         status: result.status, queries: result.queries, scanned: result.scanned,
         newRows: result.newRows, accepted: result.accepted, duplicates: result.duplicates,
+        failures: safeFailures,
       });
       return res.status(result.status === "failed" || result.status === "not_configured" ? 502 : 200).json(result);
     } catch (error) {
