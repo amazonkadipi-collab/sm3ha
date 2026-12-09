@@ -5,7 +5,7 @@ import { findCatalogKeyword, listCatalogKeywords, listKeywordsForSong, persistIm
 import { ENV } from "./_core/env";
 import { listRecentSearches } from "./admin-observability";
 import { searchYouTubeVideos } from "./youtube";
-import { formatDuration, isLikelyMusicTitle, makeSlug, normalizeArabic } from "./catalog";
+import { formatDuration, isIndexableKeywordQuery, isLikelyMusicTitle, makeSlug, normalizeArabic } from "./catalog";
 import { findAlbumBySlug, findArtistBySlug, findSongBySlug, findSongByToken, findSongs, findSongsBySlugs, listArtists } from "./db";
 
 const PUBLIC_ORIGIN = "https://sm3ha.online";
@@ -236,7 +236,7 @@ async function renderKeywordShell(req: express.Request, template: string) {
     },
   }).replace(/</g, "\\u003c");
 
-  const indexable = songs.length >= 3;
+  const indexable = isIndexableKeywordQuery(searchQuery) && songs.length >= 3;
   if (record && record.indexable !== indexable) await setCatalogKeywordIndexable(canonicalSlug, indexable);
   const html = template
     .replace(/<html[^>]*>/i, '<html lang="ar" dir="rtl">')
