@@ -1,7 +1,7 @@
 import express from "express";
 import fs from "node:fs";
 import path from "node:path";
-import { findCatalogKeyword, listCatalogKeywords, persistImportedRows, upsertCatalogKeyword } from "./supabase";
+import { findCatalogKeyword, listCatalogKeywords, persistImportedRows, setCatalogKeywordIndexable, upsertCatalogKeyword } from "./supabase";
 import { ENV } from "./_core/env";
 import { listRecentSearches } from "./admin-observability";
 import { searchYouTubeVideos } from "./youtube";
@@ -227,6 +227,7 @@ async function renderKeywordShell(req: express.Request, template: string) {
   }).replace(/</g, "\\u003c");
 
   const indexable = songs.length >= 3;
+  if (record && record.indexable !== indexable) await setCatalogKeywordIndexable(canonicalSlug, indexable);
   const html = template
     .replace(/<html[^>]*>/i, '<html lang="ar" dir="rtl">')
     .replace(/<title>[^<]*<\/title>/i, `<title>${escapeHtml(title)}</title>`)
