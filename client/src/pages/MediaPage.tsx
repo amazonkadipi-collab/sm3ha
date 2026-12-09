@@ -1,5 +1,5 @@
 import { REFERENCE_LOGO } from "@shared/referenceLogo";
-import { Download, ExternalLink, ShieldCheck } from "lucide-react";
+import { Download, ExternalLink, Rocket, ShieldCheck } from "lucide-react";
 import { Link, useLocation, useSearch } from "wouter";
 import { useState, type FormEvent } from "react";
 import { trpc } from "@/lib/trpc";
@@ -93,15 +93,10 @@ export default function MediaPage() {
               <Link href={downloadUrl} title="Fast Download" className="reference-v1-button"><Download size={15} />تحميل مباشر</Link>
             </>
           ) : (
-            <a
-              href={`https://www.youtube.com/watch?v=${encodeURIComponent(media.providerVideoId)}`}
-              target="_blank"
-              rel="noreferrer"
-              className="reference-v1-button"
-              title="مشاهدة المصدر"
-            >
-              <ExternalLink size={15} />مشاهدة المصدر
-            </a>
+            <>
+              <span className="reference-v1-button" aria-disabled="true" title="التحميل غير متاح لهذا المصدر"><Rocket size={15} className="text-red-600" />DOWNLOAD NOW</span>
+              <span className="reference-v1-button" aria-disabled="true" title="التحميل غير متاح لهذا المصدر"><Rocket size={15} className="text-red-600" />تحميل مباشر</span>
+            </>
           )}
         </div>
         <section className="reference-v1-article">
@@ -115,7 +110,7 @@ export default function MediaPage() {
               ))}
             </ul>
           ) : (
-            <p>لا يوجد حالياً مصدر تحميل مصرح به لهذا المحتوى. يمكن فتح المصدر الخارجي للمشاهدة.</p>
+            <p>لا يوجد حالياً مصدر تحميل مصرح به لهذا المحتوى. يمكن فتح المصدر الخارجي للمشاهدة: <a href={`https://www.youtube.com/watch?v=${encodeURIComponent(media.providerVideoId)}`} target="_blank" rel="noreferrer">مشاهدة المصدر</a>.</p>
           )}
         </section>
         <section className="reference-v1-disclaimer" aria-label="إخلاء مسؤولية">
