@@ -2,7 +2,5 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /api/
-Disallow: /media
-Disallow: /videos_dl
 
 Sitemap: https://sm3ha.online/sitemap.xml
