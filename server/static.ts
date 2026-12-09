@@ -1,7 +1,7 @@
 import express from "express";
 import fs from "node:fs";
 import path from "node:path";
-import { findCatalogKeyword, listCatalogKeywords, persistImportedRows, setCatalogKeywordIndexable, upsertCatalogKeyword } from "./supabase";
+import { findCatalogKeyword, listCatalogKeywords, listKeywordsForSong, persistImportedRows, setCatalogKeywordIndexable, upsertCatalogKeyword } from "./supabase";
 import { ENV } from "./_core/env";
 import { listRecentSearches } from "./admin-observability";
 import { searchYouTubeVideos } from "./youtube";
@@ -281,7 +281,11 @@ async function renderEntityShell(req: express.Request, template: string, kind: "
     const songDownloadAction = song.rightsStatus === "licensed"
       ? `<a class="reference-action" href="/media?d=${encodeURIComponent(song.opaqueToken)}">خيارات التحميل</a>`
       : `<span class="reference-action" aria-disabled="true" title="لا يوجد مصدر تحميل مصرح به لهذا المحتوى">التحميل غير متاح</span>`;
-    content = `<main dir="rtl" class="reference-page mx-auto max-w-[1080px] px-4 pb-12 pt-4 sm:px-8"><a href="/" class="reference-back">الرئيسية</a><section class="reference-page-head"><div><span>سمعها</span><h1>${escapeHtml(song.title)}</h1><p>${artistLink}</p></div></section><section class="reference-results"><article class="reference-media-row"><div class="reference-media-thumb reference-media-thumb-area">${song.thumbnailUrl ? `<img src="${escapeHtml(song.thumbnailUrl)}" alt="${escapeHtml(song.title)}" loading="lazy">` : "<span aria-hidden=\"true\">♫</span>"}</div><div class="reference-media-copy"><h2>${escapeHtml(song.title)}</h2><p>مدة الفيديو: ${escapeHtml(formatDuration(song.durationSeconds ?? 0))}</p></div><div class="reference-media-actions reference-media-actions-area">${songDownloadAction}<a class="reference-watch" href="https://www.youtube.com/watch?v=${encodeURIComponent(song.providerVideoId)}" target="_blank" rel="noreferrer">مشاهدة</a></div></article></section></main>`;
+    const relatedKeywords = await listKeywordsForSong(song.slug, 8);
+    const relatedKeywordsHtml = relatedKeywords.length
+      ? `<section class="mt-8 border-t border-black/10 pt-5" aria-label="عمليات بحث مرتبطة"><h2 class="mb-3 text-sm font-semibold">عمليات بحث مرتبطة</h2><div class="flex flex-wrap gap-2">${relatedKeywords.map(item => `<a href="/s/${encodeURIComponent(item.slug)}">${escapeHtml(item.query)}</a>`).join("")}</div></section>`
+      : "";
+    content = `<main dir="rtl" class="reference-page mx-auto max-w-[1080px] px-4 pb-12 pt-4 sm:px-8"><a href="/" class="reference-back">الرئيسية</a><section class="reference-page-head"><div><span>سمعها</span><h1>${escapeHtml(song.title)}</h1><p>${artistLink}</p></div></section><section class="reference-results"><article class="reference-media-row"><div class="reference-media-thumb reference-media-thumb-area">${song.thumbnailUrl ? `<img src="${escapeHtml(song.thumbnailUrl)}" alt="${escapeHtml(song.title)}" loading="lazy">` : "<span aria-hidden=\"true\">♫</span>"}</div><div class="reference-media-copy"><h2>${escapeHtml(song.title)}</h2><p>مدة الفيديو: ${escapeHtml(formatDuration(song.durationSeconds ?? 0))}</p></div><div class="reference-media-actions reference-media-actions-area">${songDownloadAction}<a class="reference-watch" href="https://www.youtube.com/watch?v=${encodeURIComponent(song.providerVideoId)}" target="_blank" rel="noreferrer">مشاهدة</a></div></article></section>${relatedKeywordsHtml}</main>`;
     jsonLd = { "@context": "https://schema.org", "@type": "MusicRecording", name: song.title, url: canonical, image: song.thumbnailUrl || undefined, duration: song.durationSeconds ? `PT${Math.floor(song.durationSeconds / 60)}M${song.durationSeconds % 60}S` : undefined, byArtist: song.artist ? { "@type": "MusicGroup", name: song.artist, url: song.artistSlug ? absoluteUrl(req, `/artists/${encodeURIComponent(song.artistSlug)}`) : undefined } : undefined };
   } else if (kind === "artist") {
     const artist = await findArtistBySlug(slug) as any;
