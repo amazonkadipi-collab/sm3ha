@@ -170,7 +170,7 @@ async function renderKeywordShell(req: express.Request, template: string) {
     });
   }
 
-  const songs = rawSongs.slice(0, 20);
+  const songs = rawSongs.slice(0, 10);
 
 
   const canonicalSlug = record?.slug || makeSlug(searchQuery);
@@ -194,9 +194,9 @@ async function renderKeywordShell(req: express.Request, template: string) {
       : `<span aria-hidden="true">♫</span>`;
     const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(song.providerVideoId)}`;
     const downloadAction = song.rightsStatus === "licensed"
-      ? `<a class="reference-action" href="/media?d=${encodeURIComponent(song.opaqueToken)}">خيارات التحميل</a>`
-      : `<span class="reference-action" aria-disabled="true" title="لا يوجد مصدر تحميل مصرح به لهذا المحتوى">التحميل غير متاح</span>`;
-    return `<article class="reference-media-row"><div class="reference-media-thumb reference-media-thumb-area">${thumb}</div><div class="reference-media-copy"><h2><a href="/song/${encodeURIComponent(song.slug)}">${songTitle}</a></h2><p>${artist}</p><p>▶ مدة الفيديو: ${duration}</p></div><div class="reference-media-actions reference-media-actions-area">${downloadAction}<a class="reference-watch" href="${watchUrl}" target="_blank" rel="noreferrer">مشاهدة</a></div></article>`;
+      ? `<a class="reference-action" href="/media?d=${encodeURIComponent(song.opaqueToken)}">تحميل</a>`
+      : `<span class="reference-action" aria-disabled="true" title="لا يوجد مصدر تحميل مصرح به لهذا المحتوى">تحميل</span>`;
+    return `<article class="reference-media-row"><div class="reference-media-thumb reference-media-thumb-area">${thumb}</div><div class="reference-media-copy"><h2><span class="reference-result-youtube" aria-hidden="true">▣</span> <a href="/song/${encodeURIComponent(song.slug)}">${songTitle}</a></h2><p><span class="reference-duration-icon" aria-hidden="true">◷</span> مدة الفيديو: ${duration}</p></div><div class="reference-media-actions reference-media-actions-area">${downloadAction}<a class="reference-watch" href="${watchUrl}" target="_blank" rel="noreferrer">▶ مشاهدة</a></div></article>`;
   }).join("");
 
   const artists = Array.from(new Set(songs.map(song => song.artist).filter(Boolean))).slice(0, 8);
@@ -216,7 +216,7 @@ async function renderKeywordShell(req: express.Request, template: string) {
     .map(({ item }) => `<a href="/s/${encodeURIComponent(item.slug)}">تحميل ${escapeHtml(item.query)}</a>`)
     .join("");
   const relatedSection = relatedHtml ? `<section class="mt-8 border-t border-black/10 pt-5" aria-label="كلمات مرتبطة"><div class="mb-3 text-sm font-semibold">مواضيع مرتبطة</div><div class="flex flex-wrap gap-2">${relatedHtml}</div></section>` : "";
-  const content = `<main dir="rtl" class="reference-page mx-auto max-w-[1080px] px-4 pb-12 pt-4 sm:px-8"><a href="/" class="reference-back">الرئيسية</a><section class="reference-page-head"><div><span>سمعها</span><h1>${escapeHtml(title)}</h1></div></section>${summary}<section class="reference-results" aria-label="${escapeHtml(`نتائج ${resolvedQuery}`)}"><div class="reference-results-title">نتائج «${escapeHtml(resolvedQuery)}»</div>${resultHtml}</section>${relatedSection}</main>`;
+  const content = `<main dir="rtl" class="reference-page mx-auto max-w-[1080px] px-4 pb-12 pt-4 sm:px-8"><section class="keyword-search-hero" aria-label="البحث"><form action="/search" method="get" class="reference-search" role="search"><input name="q" placeholder="إبحث عن اغنية او البوم او فنان" aria-label="إبحث عن اغنية او البوم او فنان"><button type="submit">بحث</button></form><h1>تحميل ${escapeHtml(resolvedQuery)} Mp3 Mp4 سمعها</h1></section><section class="reference-results" aria-label="${escapeHtml(`نتائج ${resolvedQuery}`)}">${resultHtml}</section><div class="sr-only">${summary}</div>${relatedSection}</main>`;
 
   const jsonLd = JSON.stringify({
     "@context": "https://schema.org",
