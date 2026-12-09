@@ -2,11 +2,29 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { mapSupabaseSong } from "./supabase";
+import { mergeKeywordResultSlugs } from "./catalog";
 
 const root = resolve(import.meta.dirname, "..");
 const read = (relative: string) => readFileSync(resolve(root, relative), "utf8");
 
 describe("SEO and reference workflow contracts", () => {
+  it("accumulates non-indexable keyword candidates without trusting them blindly", () => {
+    expect(mergeKeywordResultSlugs(["song-a", "song-b"], ["song-c", "song-a"])).toEqual(["song-a", "song-b", "song-c"]);
+    expect(mergeKeywordResultSlugs(null, ["song-a"])).toEqual(["song-a"]);
+    expect(mergeKeywordResultSlugs(["song-a", "song-b"], ["song-c"], 2)).toEqual(["song-a", "song-b"]);
+    const db = read("server/supabase.ts");
+    expect(db).toContain("A not-yet-indexable keyword must keep accumulating candidates");
+    expect(db).toContain("verifiedSlugs.length >= 3");
+  });
+
+  it("adds a real result list to keyword collection structured data", () => {
+    const staticRoutes = read("server/static.ts");
+    expect(staticRoutes).toContain('"@type": "ItemList"');
+    expect(staticRoutes).toContain("numberOfItems: songs.length");
+    expect(staticRoutes).toContain('absoluteUrl(req, "/song/" + encodeURIComponent(song.slug))');
+  });
+
+
   it("maps Supabase artist and album joins to the song's canonical internal links", () => {
     const song = mapSupabaseSong({
       id: "song-1",
