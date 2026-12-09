@@ -26,15 +26,18 @@ export function makeSlug(value: string) {
 }
 
 export function isLikelyMusicTitle(title: string, artist = "") {
-  const value = `${title} ${artist}`.toLocaleLowerCase("en");
+  const value = normalizeArabic(`${title} ${artist}`).toLocaleLowerCase("en");
   const blocked = [
-    /\bfull\s*(movie|film)\b/, /\b(movie|film)\s*full\b/, /\btrailer\b/, /\bteaser\b/,
-    /\bepisode\b/, /\bep\s*\d+\b/, /\bpart\s*[1-9]\b/, /\bseason\s*\d+\b/,
-    /\bseries\b/, /\bdocumentary\b/, /\bshort\s*film\b/, /\bweb\s*series\b/,
-    /\bmovie\s*202\d\b/, /\bfilm\s*202\d\b/, /\bmafia\s*movie\b/,
-    /\bmy\s+(white|babysitter)\b/, /\bhorror\s+movies?\b/, /\bthe\s+last\s+don\b/,
-    /(?:^|\s)(?:فيلم|افلام|أفلام|مسلسل|مسلسلات|حلقة|الحلقه|بودكاست|دروس|كورس|ديناصورات|حيوانات|مباراة|مباريات|تمثيلية|تمثيليه|سهرات|اذاعة|إذاعة)(?:\s|$)/,
-    /(?:شرح|طريقة)\s+(?:تحميل|تنزيل)\s+(?:اغاني|فيديو|فيديوهات|الموسيقى|موسيقي)/
+    /\\bfull\\s*(movie|film)\\b/, /\\b(movie|film)\\s*full\\b/, /\\btrailer\\b/, /\\bteaser\\b/,
+    /\\bepisode\\b/, /\\bep\\s*\\d+\\b/, /\\bpart\\s*[1-9]\\b/, /\\bseason\\s*\\d+\\b/,
+    /\\bseries\\b/, /\\bdocumentary\\b/, /\\bshort\\s*film\\b/, /\\bweb\\s*series\\b/,
+    /\\bmovie\\s*202\\d\\b/, /\\bfilm\\s*202\\d\\b/, /\\bmafia\\s*movie\\b/,
+    /\\bmy\\s+(white|babysitter)\\b/, /\\bhorror\\s+movies?\\b/, /\\bthe\\s+last\\s+don\\b/,
+    /\\b(tutorial|walkthrough|podcast|gameplay|vlog|documentary|news report)\\b/,
+    /\\b(how to download|download (?:songs|music|mp3|videos)|youtube downloader|song downloader|mp3 downloader)\\b/,
+    /(?:^|\\s)(?:فيلم|افلام|مسلسل|مسلسلات|حلقة|الحلقه|بودكاست|دروس|كورس|ديناصورات|حيوانات|مباراة|مباريات|تمثيلية|تمثيليه|سهرات|اذاعة)(?:\\s|$)/,
+    /(?:شرح|طريقه|كيفيه)\\s+(?:تحميل|تنزيل|حفظ|استخراج)\\s+(?:اغاني|اغنيه|فيديو|فيديوهات|الموسيقي|موسيقي)/,
+    /(?:تحميل|تنزيل)\\s+(?:ال)?(?:اغاني|اغنيه|فيديو|فيديوهات)\\s+(?:من|على)\\s+(?:ال)?يوتيوب/,
   ];
   return !blocked.some(pattern => pattern.test(value));
 }
