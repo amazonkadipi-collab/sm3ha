@@ -410,3 +410,157 @@ html, body { background: #fff; }
   .reference-v1-disclaimer { margin-top: 20px; }
   .reference-footer-card { width: calc(100% - 16px); }
 }
+
+
+/* Final reference match: measured from the three supplied v1.sm3ha.io screenshots. */
+:root, html, body, button, input, textarea, select { font-family: "Cairo", sans-serif; }
+html, body, .sm3ha-shell { background: #fff; color: #263638; }
+.reference-top-header { background: #455a5c; border-bottom: 1px solid #c1d2d1; }
+.reference-top-header-inner { width: 100%; max-width: none; min-height: 52px; padding: 0 14px; gap: 1.35rem; justify-content: flex-start; }
+.reference-top-logo { display: inline-flex; align-items: center; color: #c1e0d0; text-decoration: none; }
+.reference-top-logo::after { content: none; }
+.reference-logo-image { display: block; object-fit: contain; }
+.reference-logo-header { width: 112px; height: auto; }
+.reference-logo-home { width: 236px; height: 48px; }
+.reference-logo-media { width: 330px; height: auto; }
+.reference-home {
+  width: min(1000px, calc(100% - 32px));
+  max-width: 1000px;
+  margin: 12px auto 18px;
+  padding: 28px 12px 34px;
+  border: 1px solid #8b9d9b;
+  border-radius: 4px;
+  background: #eff3f4;
+  box-shadow: 0 1px 2px rgba(34,54,54,.12);
+}
+.reference-hero { padding: 8px 0 22px; }
+.reference-mark { display: flex; align-items: center; justify-content: center; margin: 8px auto 24px; }
+.reference-search { width: min(650px, 100%); max-width: 650px; min-height: 49px; gap: 9px; padding: 0; border: 0; background: transparent; box-shadow: none; }
+.reference-search input { min-height: 49px; padding: 0 12px; border: 1px solid #d0d0d0; border-radius: 3px; background: #fff; color: #333; font-size: .9rem; }
+.reference-search input::placeholder { color: #aaa59e; opacity: 1; }
+.reference-search button { flex: 0 0 48px; min-height: 49px; padding: 0; border: 0; border-radius: 3px; background: #455a5c; color: #fff; font-size: .78rem; font-weight: 400; }
+.reference-list { overflow: hidden; border: 1px solid #e0e4e3; border-radius: 3px; background: #fff; }
+.reference-list-heading { display: grid; min-height: 49px; place-items: center; padding: 0 12px; background: #455a5c; color: #fff; text-align: center; font-size: 1rem; font-weight: 500; }
+.reference-list-item { display: flex; align-items: center; min-height: 32px; gap: 5px; padding: 3px 12px; border-bottom: 1px solid #e2e5e5; color: #858b89; text-decoration: none; text-align: right; font-size: .72rem; font-weight: 400; line-height: 1.5; }
+.reference-list-item span { color: #d43d2d; font-size: .82rem; }
+.reference-list-item:hover { background: #fafafa; color: #606967; }
+.reference-page {
+  width: min(1140px, calc(100% - 32px));
+  max-width: 1140px;
+  margin: 16px auto 22px;
+  padding: 20px 18px 26px;
+  border: 1px solid #8b9d9b;
+  border-radius: 4px;
+  background: #eff3f3;
+  box-shadow: 0 1px 2px rgba(34,54,54,.12);
+}
+.keyword-search-hero { padding: 4px 0 12px; }
+.keyword-search-hero .reference-search { width: min(720px, 100%); }
+.keyword-search-hero h1 { margin: 18px 0 16px; color: #222; font-size: 1.35rem; font-weight: 500; line-height: 1.5; }
+.reference-results { overflow: visible; border: 0; background: transparent; }
+.reference-media-row {
+  display: grid;
+  grid-template-columns: 106px minmax(100px, 1fr) 190px;
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  gap: 2px 16px;
+  min-height: 132px;
+  margin: 0 0 10px;
+  padding: 10px 14px;
+  border: 1px solid #e0e5e4;
+  border-radius: 4px;
+  background: #eff3f3;
+  box-shadow: 0 2px 3px rgba(35,48,50,.17);
+}
+.reference-media-thumb-area { grid-column: 1; grid-row: 1 / 3; }
+.reference-media-thumb { width: 106px; height: 106px; overflow: hidden; border-radius: 6px; background: #050505; }
+.reference-media-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.reference-media-copy { grid-column: 3; grid-row: 1; align-self: center; min-width: 0; text-align: right; }
+.reference-media-row h2 { margin: 0; color: #171d1e; font-size: .98rem; font-weight: 600; line-height: 1.45; }
+.reference-media-row h2 a { color: inherit; text-decoration: none; }
+.reference-media-row p { display: flex; align-items: center; gap: 4px; margin: 2px 0 0; color: #202829; font-size: .88rem; font-weight: 500; line-height: 1.5; }
+.reference-media-row p svg { width: 16px; height: 16px; color: #455a5c; }
+.reference-media-actions-area, .reference-media-actions { display: contents; }
+.reference-media-actions .reference-action {
+  grid-column: 2; grid-row: 1 / 3; justify-self: center; align-self: center;
+  min-width: 100px; padding: 5px 8px; border: 1px solid #cbd3d1; border-radius: 2px;
+  background: #fff; color: #40585a; font-size: .86rem; font-weight: 500;
+}
+.reference-media-actions .reference-watch {
+  grid-column: 3; grid-row: 2; justify-self: end; align-self: end;
+  padding: 5px 8px; border: 1px solid #d1d8d6; border-radius: 2px;
+  background: #fff; color: #40585a; font-size: .86rem; font-weight: 500;
+}
+.reference-media-search-wrap {
+  width: min(1140px, calc(100% - 32px)); max-width: 1140px;
+  margin: 16px auto 0; padding: 36px 18px 0;
+  border: 1px solid #8b9d9b; border-bottom: 0; border-radius: 4px 4px 0 0;
+  background: #eff3f3;
+}
+.reference-media-brand { display: flex; justify-content: center; margin: 12px auto 26px; }
+.reference-logo-media { width: 330px; }
+.reference-media-search-wrap .reference-search { width: min(900px, 100%); max-width: 900px; }
+.reference-media-search-wrap .reference-search input { min-height: 52px; font-size: .95rem; }
+.reference-media-search-wrap .reference-search button { flex-basis: 52px; min-height: 52px; }
+.reference-media-search-wrap + .reference-page {
+  width: min(1140px, calc(100% - 32px)); max-width: 1140px;
+  margin: 0 auto 22px; padding: 0 18px 26px;
+  border-top: 0; border-radius: 0 0 4px 4px;
+}
+.reference-download-card { max-width: none; margin: 0; padding: 50px 10px 4px; border: 0; background: transparent; }
+.reference-download-card h1 { margin: 0; color: #222; text-align: center; font-family: "Cairo", sans-serif; font-size: 1.55rem; font-weight: 500; line-height: 1.5; }
+.reference-v1-meta { margin: 54px 0 0; padding: 0; border: 0; }
+.reference-v1-meta li { margin: 0; padding: 7px 0; border-bottom: 1px dotted #d6dddd; color: #333; text-align: right; font-size: .88rem; line-height: 1.6; }
+.reference-v1-meta li:last-child { border-bottom: 0; }
+.reference-v1-meta strong { font-weight: 500; }
+.reference-v1-downloads { min-height: 160px; display: flex; flex-direction: column; align-items: stretch; justify-content: space-around; gap: 24px; margin: 24px 0 20px; }
+.reference-v1-button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; width: max-content; min-width: 0; padding: 6px 10px; border: 2px solid #16872c; border-radius: 4px; background: #fff; color: #138126; font-family: "Cairo", sans-serif; font-size: .98rem; font-weight: 700; line-height: 1.35; }
+.reference-v1-button:hover { background: #fff; color: #138126; }
+.reference-v1-downloads a:first-child { align-self: center; }
+.reference-v1-downloads a:nth-child(2) { align-self: flex-end; }
+.reference-v1-article { margin-top: 4px; color: #333; text-align: right; font-size: .85rem; line-height: 1.85; }
+.reference-v1-article h2 { margin: 0 0 4px; color: #333; font-size: .95rem; font-weight: 600; }
+.reference-v1-article p { margin: 0; }
+.reference-v1-disclaimer { margin-top: 28px; padding: 8px 10px; background: #fff3cc; color: #78651c; font-size: .78rem; line-height: 1.8; }
+.reference-v1-disclaimer p { display: block; margin: 0; }
+.reference-v1-disclaimer svg { display: none; }
+.reference-footer { background: transparent; color: #526b6b; }
+.reference-footer-card { display: block; width: min(1160px, calc(100% - 32px)); margin: 0 auto 12px; padding: 8px 16px 6px; border-radius: 4px; background: #c2dada; color: #526b6b; box-shadow: 0 2px 4px rgba(35,48,50,.14); text-align: center; font-size: .76rem; line-height: 1.75; }
+.reference-footer-card nav { display: flex; justify-content: center; gap: .3rem; }
+.reference-footer-card p { margin: 0; color: #354b4a; }
+.reference-footer-card a { color: #526b6b; }
+@media (max-width: 620px) {
+  .reference-top-header-inner { min-height: 48px; padding: 0 8px; gap: 10px; }
+  .reference-logo-header { width: 90px; }
+  .reference-top-nav { gap: 10px; }
+  .reference-top-link { font-size: .68rem; }
+  .reference-home { width: calc(100% - 16px); margin: 8px auto 14px; padding: 18px 8px 22px; }
+  .reference-logo-home { width: min(210px, 72vw); height: auto; }
+  .reference-search { width: 100%; gap: 7px; }
+  .reference-search input { min-height: 44px; font-size: .8rem; }
+  .reference-search button { flex-basis: 46px; min-height: 44px; font-size: .74rem; }
+  .reference-list-heading { min-height: 42px; }
+  .reference-list-item { min-height: 30px; font-size: .72rem; }
+  .reference-page { width: calc(100% - 16px); margin: 8px auto 14px; padding: 12px 8px 18px; }
+  .keyword-search-hero h1 { font-size: 1.08rem; }
+  .reference-media-row { grid-template-columns: 76px minmax(0,1fr); grid-template-rows: auto auto; gap: 5px 9px; min-height: 0; padding: 8px; }
+  .reference-media-thumb-area { grid-column: 1; grid-row: 1 / 3; }
+  .reference-media-thumb { width: 72px; height: 72px; }
+  .reference-media-copy { grid-column: 2; grid-row: 1; }
+  .reference-media-row h2 { white-space: normal; font-size: .82rem; }
+  .reference-media-row p { font-size: .72rem; }
+  .reference-media-actions .reference-action { grid-column: 2; grid-row: 2; justify-self: start; align-self: center; min-width: 0; }
+  .reference-media-actions .reference-watch { grid-column: 2; grid-row: 2; justify-self: end; align-self: center; }
+  .reference-media-search-wrap { width: calc(100% - 16px); margin-top: 8px; padding: 22px 9px 0; }
+  .reference-logo-media { width: min(260px, 75vw); }
+  .reference-media-search-wrap .reference-search { width: 100%; }
+  .reference-media-search-wrap + .reference-page { width: calc(100% - 16px); padding: 0 8px 18px; }
+  .reference-download-card { padding: 24px 4px 4px; }
+  .reference-download-card h1 { font-size: 1.25rem; }
+  .reference-v1-meta { margin-top: 26px; }
+  .reference-v1-downloads { min-height: 130px; gap: 18px; margin: 18px 0; }
+  .reference-v1-button { max-width: 100%; font-size: .82rem; }
+  .reference-v1-article { font-size: .76rem; }
+  .reference-v1-disclaimer { margin-top: 20px; }
+  .reference-footer-card { width: calc(100% - 16px); }
+}
