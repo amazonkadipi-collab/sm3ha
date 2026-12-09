@@ -361,7 +361,24 @@ export async function updateSupabaseSongStatus(slug: string, status: "available"
 }
 
 export function mapSupabaseSong(row: any): CatalogSong {
-  return { id: Number(String(row.id).replace(/\D/g, "").slice(-9) || 0), title: row.title, artist: row.artist?.name ?? row.artist_name ?? "", artistSlug: row.artist?.slug ?? row.artist_slug ?? "artist", album: row.album?.title ?? row.album_title ?? "", slug: row.slug, providerVideoId: row.provider_video_id, opaqueToken: row.opaque_token ?? row.opaqueToken ?? createOpaqueToken(`${row.provider_video_id}:${row.slug}`), providerUrl: row.provider_url ?? row.providerUrl ?? undefined, thumbnailUrl: row.thumbnail_url ?? "", durationSeconds: row.duration_seconds ?? 0, isFeatured: Boolean(row.is_featured), rightsStatus: row.rights_status === "licensed" ? "licensed" : row.rights_status === "metadata_only" ? "metadata_only" : "removed", availabilityStatus: row.status === "removed" ? "removed" : "available" };
+  const artist = row.artist ?? (Array.isArray(row.artists) ? row.artists[0] : row.artists) ?? {};
+  const album = row.album ?? (Array.isArray(row.albums) ? row.albums[0] : row.albums) ?? {};
+  return {
+    id: Number(String(row.id).replace(/\\D/g, "").slice(-9) || 0),
+    title: row.title,
+    artist: artist.name ?? row.artist_name ?? "",
+    artistSlug: artist.slug ?? row.artist_slug ?? "",
+    album: album.title ?? row.album_title ?? "",
+    slug: row.slug,
+    providerVideoId: row.provider_video_id,
+    opaqueToken: row.opaque_token ?? row.opaqueToken ?? createOpaqueToken(`${row.provider_video_id}:${row.slug}`),
+    providerUrl: row.provider_url ?? row.providerUrl ?? undefined,
+    thumbnailUrl: row.thumbnail_url ?? "",
+    durationSeconds: row.duration_seconds ?? 0,
+    isFeatured: Boolean(row.is_featured),
+    rightsStatus: row.rights_status === "licensed" ? "licensed" : row.rights_status === "metadata_only" ? "metadata_only" : "removed",
+    availabilityStatus: row.status === "removed" ? "removed" : "available",
+  };
 }
 
 export async function listSitemapSongs(offset = 0, limit = 1000) {
