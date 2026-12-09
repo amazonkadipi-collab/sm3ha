@@ -102,7 +102,7 @@ export function createApp() {
 
   app.get("/robots.txt", (req, res) => {
     res.setHeader("X-Robots-Tag", "noindex, nofollow");
-    res.type("text/plain").send(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /media\nSitemap: ${getOrigin(req)}/sitemap.xml\n`);
+    res.type("text/plain").send(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: ${getOrigin(req)}/sitemap.xml\n`);
   });
 
   app.get("/sitemap.xml", async (req, res) => {
@@ -112,7 +112,7 @@ export function createApp() {
       countIndexableKeywords(), countIndexableSongs(), countSitemapArtists(), countSitemapAlbums()
     ]);
     const groups = [
-      { name: "static", count: 4 },
+      { name: "static", count: 3 },
       { name: "keywords", count: keywords },
       { name: "songs", count: songs },
       { name: "artists", count: artists },
@@ -152,7 +152,7 @@ export function createApp() {
 
   app.get("/sitemap-static.xml", (req, res) => {
     const origin = getOrigin(req);
-    const urls = ["/", "/artists", "/albums", "/trending"];
+    const urls = ["/", "/artists", "/trending"];
     const body = urls.map(path => `<url><loc>${xmlEscape(`${origin}${path}`)}</loc></url>`).join("");
     return res.type("application/xml").send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${body}</urlset>`);
   });

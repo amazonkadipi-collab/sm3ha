@@ -1,7 +1,7 @@
 import express from "express";
 import fs from "node:fs";
 import path from "node:path";
-import { findCatalogKeyword, listCatalogKeywords, persistImportedRows, upsertCatalogKeyword } from "./supabase";
+import { findCatalogKeyword, listCatalogKeywords, persistImportedRows, setCatalogKeywordIndexable, upsertCatalogKeyword } from "./supabase";
 import { ENV } from "./_core/env";
 import { listRecentSearches } from "./admin-observability";
 import { searchYouTubeVideos } from "./youtube";
@@ -227,6 +227,7 @@ async function renderKeywordShell(req: express.Request, template: string) {
   }).replace(/</g, "\\u003c");
 
   const indexable = songs.length >= 3;
+  if (record && record.indexable !== indexable) await setCatalogKeywordIndexable(canonicalSlug, indexable);
   const html = template
     .replace(/<html[^>]*>/i, '<html lang="ar" dir="rtl">')
     .replace(/<title>[^<]*<\/title>/i, `<title>${escapeHtml(title)}</title>`)
@@ -501,6 +502,21 @@ export function serveStatic(app: express.Express) {
       return res.status(200).type("html").send(rendered.html);
     } catch (error) {
       console.warn("[SEO] trending archive render failed:", error);
+      return next(error);
+    }
+  });
+
+  app.get("/albums", async (req, res, next) => {
+    try {
+      const template = await fs.promises.readFile(path.join(publicPath, "index.html"), "utf-8");
+      const html = renderNotFoundShell(req, template).html
+        .replace(/<title>[^<]*<\/title>/i, "<title>لا توجد ألبومات متاحة حالياً | سمعها</title>")
+        .replace("الصفحة غير موجودة", "لا توجد ألبومات متاحة حالياً")
+        .replace("الصفحة المطلوبة غير موجودة في سمعها.", "لا توجد ألبومات منشورة في سمعها حالياً.");
+      res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
+      return res.status(404).type("html").send(html);
+    } catch (error) {
+      console.warn("[SEO] albums archive render failed:", error);
       return next(error);
     }
   });

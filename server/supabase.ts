@@ -226,9 +226,41 @@ async function saveKeyword(supabase: SupabaseClient, query: string, resultSlugs:
   const mergedSlugs = Array.from(new Set([...previousSlugs, ...incomingSlugs])).filter(Boolean).slice(0, 500);
   const searchCount = Number(existing?.search_count ?? 0) + (countSearch ? 1 : 0);
   const now = new Date().toISOString();
+  const genericTokens = new Set(["تحميل", "تنزيل", "download", "mp3", "mp4", "اغاني", "اغنية"]);
+  const meaningfulTokens = normalizedQuery
+    .replace(/[^a-z0-9\u0600-\u06FF\s]/gi, " ")
+    .split(/\s+/)
+    .filter(token => token.length >= 2 && !genericTokens.has(token));
+  let indexable = false;
+  if (mergedSlugs.length >= 3) {
+    const { data: matchedRows, error: relevanceError } = await supabase
+      .from("songs")
+      .select("slug,title,normalized_title,artist:artists(name)")
+      .in("slug", mergedSlugs)
+      .eq("status", "active")
+      .neq("rights_status", "demo");
+    if (relevanceError) {
+      // Do not newly publish a page when its live relevance could not be checked.
+      indexable = Boolean(existing?.indexable);
+      console.warn("[Supabase] keyword relevance check failed:", relevanceError.message);
+    } else {
+      const activeRows = matchedRows ?? [];
+      const relevantRows = meaningfulTokens.length > 1
+        ? activeRows.filter((row: any) => {
+            const haystack = normalizeArabic([
+              row.normalized_title || row.title || "",
+              row.slug || "",
+              row.artist?.name || "",
+            ].join(" "));
+            return meaningfulTokens.every(token => haystack.includes(token));
+          })
+        : activeRows;
+      indexable = relevantRows.length >= 3;
+    }
+  }
   const { error } = await supabase.from("catalog_keywords").upsert({
     query: normalizedQuery, slug, title: `تحميل ${normalizedQuery} Mp3 Mp4`, language: "ar", source: existing?.source ?? source,
-    result_count: mergedSlugs.length, result_slugs: mergedSlugs, indexable: mergedSlugs.length >= 3,
+    result_count: mergedSlugs.length, result_slugs: mergedSlugs, indexable,
     search_count: searchCount, last_searched_at: countSearch ? now : undefined, updated_at: now, status: "active"
   }, { onConflict: "slug" });
   if (error) { console.warn("[Supabase] keyword upsert failed:", error.message); return false; }
@@ -300,6 +332,14 @@ export async function findCatalogKeyword(slug: string) {
   const supabase = getSupabaseAdmin(); if (!supabase) return null;
   const { data, error } = await supabase.from("catalog_keywords").select("query,slug,title,result_count,result_slugs,status,indexable").eq("slug", slug).eq("status", "active").eq("indexable", true).maybeSingle();
   if (error) { console.warn("[Supabase] keyword lookup failed:", error.message); return null; } return data;
+}
+
+export async function setCatalogKeywordIndexable(slug: string, indexable: boolean) {
+  const supabase = getSupabaseAdmin();
+  if (!supabase || !slug) return false;
+  const { error } = await supabase.from("catalog_keywords").update({ indexable, updated_at: new Date().toISOString() }).eq("slug", slug);
+  if (error) { console.warn("[Supabase] keyword indexability update failed:", error.message); return false; }
+  return true;
 }
 
 export async function listSitemapKeywords(offset = 0, limit = 1000) {
