@@ -228,8 +228,8 @@ async function saveKeyword(supabase: SupabaseClient, query: string, resultSlugs:
   const now = new Date().toISOString();
   const genericTokens = new Set(["تحميل", "تنزيل", "download", "mp3", "mp4", "اغاني", "اغنية"]);
   const meaningfulTokens = normalizedQuery
-    .replace(/[^a-z0-9\\u0600-\\u06FF\\s]/gi, " ")
-    .split(/\\s+/)
+    .replace(/[^a-z0-9\u0600-\u06FF\s]/gi, " ")
+    .split(/\s+/)
     .filter(token => token.length >= 2 && !genericTokens.has(token));
   let indexable = false;
   if (mergedSlugs.length >= 3) {
