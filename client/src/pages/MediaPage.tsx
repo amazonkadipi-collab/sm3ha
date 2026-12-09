@@ -16,6 +16,7 @@ function MediaSearchBar() {
 
   return (
     <section className="reference-media-search-wrap" dir="rtl">
+      <div className="reference-media-brand"><strong>سمعها</strong><span aria-hidden="true">▶</span></div>
       <form onSubmit={submit} className="reference-search" role="search">
         <input value={query} onChange={event => setQuery(event.target.value)} placeholder="إبحث عن اغنية او البوم او فنان" aria-label="إبحث عن اغنية او البوم او فنان" />
         <button type="submit">بحث</button>
