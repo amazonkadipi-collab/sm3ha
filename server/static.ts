@@ -85,7 +85,7 @@ async function renderKeywordShell(req: express.Request, template: string) {
   const searchQuery = keyword.split(/\s+/).filter(word => !/^(?:تحميل|تنزيل|download|mp3|mp4|اغاني|أغاني|اغنية|أغنية)$/i.test(word)).join(" ").trim() || keyword;
 
   // Prefer the normalized cache, then fall back to the literal URL slug.
-  const record = await findCatalogKeyword(makeSlug(searchQuery)) ?? await findCatalogKeyword(slug);
+  const record = await findCatalogKeyword(slug) ?? await findCatalogKeyword(makeSlug(searchQuery));
   let rawSongs = record?.result_slugs?.length
     ? await findSongsBySlugs(record.result_slugs, 20)
     : await findSongs(searchQuery, 20);
@@ -172,10 +172,10 @@ async function renderKeywordShell(req: express.Request, template: string) {
   const songs = rawSongs.slice(0, 20);
 
 
-  const canonicalSlug = record?.slug || makeSlug(searchQuery);
-  const resolvedQuery = record?.query || searchQuery;
+  const canonicalSlug = record?.slug || makeSlug(keyword);
+  const resolvedQuery = record?.query || keyword;
   if (!record?.result_slugs?.length && songs.length) {
-    await upsertCatalogKeyword(searchQuery, songs.map(song => song.slug), "search", true);
+    await upsertCatalogKeyword(keyword, songs.map(song => song.slug), "search", true);
   }
 
   const title = `نتائج ${resolvedQuery} Mp3 Mp4 | سمعها`;
@@ -236,7 +236,7 @@ async function renderKeywordShell(req: express.Request, template: string) {
     },
   }).replace(/</g, "\\u003c");
 
-  const indexable = isIndexableKeywordQuery(searchQuery) && songs.length >= 3;
+  const indexable = isIndexableKeywordQuery(resolvedQuery) && songs.length >= 3;
   if (record && record.indexable !== indexable) await setCatalogKeywordIndexable(canonicalSlug, indexable);
   const html = template
     .replace(/<html[^>]*>/i, '<html lang="ar" dir="rtl">')

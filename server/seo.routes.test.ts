@@ -14,7 +14,9 @@ describe("SEO and reference workflow contracts", () => {
     expect(isIndexableKeywordQuery("اغاني جديده")).toBe(true);
     expect(isIndexableKeywordQuery("عمرو دياب")).toBe(true);
     const staticRoutes = read("server/static.ts");
-    expect(staticRoutes).toContain("isIndexableKeywordQuery(searchQuery) && songs.length >= 3");
+    expect(staticRoutes).toContain("findCatalogKeyword(slug) ?? await findCatalogKeyword(makeSlug(searchQuery))");
+    expect(staticRoutes).toContain("const resolvedQuery = record?.query || keyword");
+    expect(staticRoutes).toContain("isIndexableKeywordQuery(resolvedQuery) && songs.length >= 3");
   });
 
 
