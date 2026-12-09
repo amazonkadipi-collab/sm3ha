@@ -422,22 +422,37 @@ export async function listSitemapArtists(offset = 0, limit = 1000) {
   if (!supabase) return [];
   const safeLimit = Math.min(Math.max(Math.trunc(limit), 1), 1000);
   const safeOffset = Math.max(Math.trunc(offset), 0);
-  const { data, error } = await supabase.from("artists")
-    .select("slug,created_at,name,songs!inner(status,rights_status,title)")
-    .eq("songs.status", "active")
-    .neq("songs.rights_status", "demo")
-    .order("created_at", { ascending: false })
-    .range(safeOffset, safeOffset + safeLimit - 1);
-  if (error) { console.warn("[Supabase] sitemap artist query failed:", error.message); return []; }
-  return (data ?? []).filter((row: any) =>
-    Array.isArray(row.songs) && row.songs.some((song: any) => isLikelyMusicTitle(song.title ?? "", row.name ?? ""))
-  );
+  const required = safeOffset + safeLimit;
+  const eligible: Array<{ slug: string; created_at: string }> = [];
+  let rawOffset = 0;
+
+  // Filter before applying the sitemap offset. Filtering after range() can
+  // silently omit eligible artists because the DB page is not the SEO page.
+  while (eligible.length < required) {
+    const { data, error } = await supabase.from("artists")
+      .select("slug,created_at,name,songs!inner(status,rights_status,title)")
+      .eq("songs.status", "active")
+      .neq("songs.rights_status", "demo")
+      .order("created_at", { ascending: false })
+      .range(rawOffset, rawOffset + 999);
+    if (error) { console.warn("[Supabase] sitemap artist query failed:", error.message); return eligible.slice(safeOffset, required); }
+    const rows = data ?? [];
+    for (const row of rows as any[]) {
+      const qualifyingSongs = Array.isArray(row.songs)
+        ? row.songs.filter((song: any) => isLikelyMusicTitle(song.title ?? "", row.name ?? ""))
+        : [];
+      if (qualifyingSongs.length >= 3) eligible.push({ slug: row.slug, created_at: row.created_at });
+    }
+    if (rows.length < 1000) break;
+    rawOffset += rows.length;
+  }
+  return eligible.slice(safeOffset, required);
 }
 
 export async function countSitemapArtists() {
   const supabase = getSupabaseAdmin();
   if (!supabase) return 0;
-  let offset = 0;
+  let rawOffset = 0;
   let total = 0;
   while (true) {
     const { data, error } = await supabase.from("artists")
@@ -445,14 +460,17 @@ export async function countSitemapArtists() {
       .eq("songs.status", "active")
       .neq("songs.rights_status", "demo")
       .order("created_at", { ascending: false })
-      .range(offset, offset + 999);
+      .range(rawOffset, rawOffset + 999);
     if (error) { console.warn("[Supabase] artist count failed:", error.message); return total; }
     const rows = data ?? [];
-    total += rows.filter((row: any) =>
-      Array.isArray(row.songs) && row.songs.some((song: any) => isLikelyMusicTitle(song.title ?? "", row.name ?? ""))
-    ).length;
+    total += (rows as any[]).filter((row: any) => {
+      const qualifyingSongs = Array.isArray(row.songs)
+        ? row.songs.filter((song: any) => isLikelyMusicTitle(song.title ?? "", row.name ?? ""))
+        : [];
+      return qualifyingSongs.length >= 3;
+    }).length;
     if (rows.length < 1000) break;
-    offset += rows.length;
+    rawOffset += rows.length;
   }
   return total;
 }
