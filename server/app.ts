@@ -102,7 +102,7 @@ export function createApp() {
 
   app.get("/robots.txt", (req, res) => {
     res.setHeader("X-Robots-Tag", "noindex, nofollow");
-    res.type("text/plain").send(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /media\nSitemap: ${getOrigin(req)}/sitemap.xml\n`);
+    res.type("text/plain").send(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: ${getOrigin(req)}/sitemap.xml\n`);
   });
 
   app.get("/sitemap.xml", async (req, res) => {
