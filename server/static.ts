@@ -447,7 +447,7 @@ async function renderHomeShell(req: express.Request, template: string) {
 
   const html = template
     .replace(/<html[^>]*>/i, '<html lang="ar" dir="rtl">')
-    .replace(/<title>[^<]*<\\/title>/i, '<title>' + escapeHtml(title) + '</title>')
+    .replace(/<title>[^<]*<\/title>/i, '<title>' + escapeHtml(title) + '</title>')
     .replace(/<meta name="description" content="[^"]*"/i, '<meta name="description" content="' + escapeHtml(description) + '"')
     .replace(/<meta name="robots" content="[^"]*"/i, '<meta name="robots" content="index,follow"')
     .replace(/<meta property="og:title" content="[^"]*"/i, '<meta property="og:title" content="' + escapeHtml(title) + '"')
@@ -455,7 +455,7 @@ async function renderHomeShell(req: express.Request, template: string) {
     .replace(/<meta property="og:type" content="[^"]*"/i, '<meta property="og:type" content="website"')
     .replace(/<meta property="og:locale" content="[^"]*"/i, '<meta property="og:locale" content="ar_MA"')
     .replace(/<link rel="canonical"[^>]*>/i, '<meta property="og:url" content="' + escapeHtml(canonical) + '" /><meta name="twitter:title" content="' + escapeHtml(title) + '" /><meta name="twitter:description" content="' + escapeHtml(description) + '" /><link rel="canonical" href="' + escapeHtml(canonical) + '">')
-    .replace(/<script type="application\\/ld\\+json" data-sm3ha-seo="true">[\\s\\S]*?<\\/script>/gi, '')
+    .replace(/<script type="application\/ld\+json" data-sm3ha-seo="true">[\s\S]*?<\/script>/gi, '')
     .replace("</head>", '<script type="application/ld+json" data-sm3ha-seo="true">' + jsonLd + '</script></head>')
     .replace('<div id="root"></div>', '<div id="root">' + content + '</div>');
   return { status: 200, html, itemCount: items.length };
