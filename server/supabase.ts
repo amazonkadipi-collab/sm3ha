@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { createHash } from "node:crypto";
-import { createOpaqueToken, isLikelyMusicTitle, makeSlug, normalizeArabic } from "./catalog";
+import { createOpaqueToken, isLikelyMusicTitle, makeSlug, mergeKeywordResultSlugs, normalizeArabic } from "./catalog";
 import type { CatalogSong } from "./catalog";
 
 let client: SupabaseClient | null = null;
@@ -222,8 +222,10 @@ async function saveKeyword(supabase: SupabaseClient, query: string, resultSlugs:
   const slug = makeSlug(normalizedQuery);
   if (!slug) return false;
   const { data: existing } = await supabase.from("catalog_keywords").select("search_count,result_slugs,result_count,source,indexable").eq("slug", slug).maybeSingle();
-  const previousSlugs = existing?.indexable === false ? [] : Array.isArray(existing?.result_slugs) ? existing.result_slugs.map(String) : [];
-  const mergedSlugs = Array.from(new Set([...previousSlugs, ...incomingSlugs])).filter(Boolean).slice(0, 500);
+  // A not-yet-indexable keyword must keep accumulating candidates across imports.
+  // Every accumulated slug is revalidated against active, relevant songs below,
+  // so retaining candidates does not automatically make a page indexable.
+  const mergedSlugs = mergeKeywordResultSlugs(existing?.result_slugs, incomingSlugs);
   const searchCount = Number(existing?.search_count ?? 0) + (countSearch ? 1 : 0);
   const now = new Date().toISOString();
   const genericTokens = new Set(["تحميل", "تنزيل", "download", "mp3", "mp4", "اغاني", "اغنية"]);
@@ -232,6 +234,7 @@ async function saveKeyword(supabase: SupabaseClient, query: string, resultSlugs:
     .split(/\s+/)
     .filter(token => token.length >= 2 && !genericTokens.has(token));
   let indexable = false;
+  let verifiedSlugs = mergedSlugs;
   if (mergedSlugs.length >= 3) {
     const { data: matchedRows, error: relevanceError } = await supabase
       .from("songs")
@@ -255,12 +258,13 @@ async function saveKeyword(supabase: SupabaseClient, query: string, resultSlugs:
             return meaningfulTokens.every(token => haystack.includes(token));
           })
         : activeRows;
-      indexable = relevantRows.length >= 3;
+      verifiedSlugs = relevantRows.map((row: any) => String(row.slug)).filter(Boolean).slice(0, 500);
+      indexable = verifiedSlugs.length >= 3;
     }
   }
   const { error } = await supabase.from("catalog_keywords").upsert({
     query: normalizedQuery, slug, title: `تحميل ${normalizedQuery} Mp3 Mp4`, language: "ar", source: existing?.source ?? source,
-    result_count: mergedSlugs.length, result_slugs: mergedSlugs, indexable,
+    result_count: verifiedSlugs.length, result_slugs: verifiedSlugs, indexable,
     search_count: searchCount, last_searched_at: countSearch ? now : undefined, updated_at: now, status: "active"
   }, { onConflict: "slug" });
   if (error) { console.warn("[Supabase] keyword upsert failed:", error.message); return false; }
