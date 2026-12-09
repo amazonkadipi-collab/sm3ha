@@ -250,12 +250,17 @@ async function saveKeyword(supabase: SupabaseClient, query: string, resultSlugs:
       const activeRows = matchedRows ?? [];
       const relevantRows = meaningfulTokens.length > 1
         ? activeRows.filter((row: any) => {
-            const haystack = normalizeArabic([
-              row.normalized_title || row.title || "",
-              row.slug || "",
-              row.artist?.name || "",
-            ].join(" "));
-            return meaningfulTokens.every(token => haystack.includes(token));
+            const searchableWords = new Set(
+              normalizeArabic([
+                row.normalized_title || row.title || "",
+                row.slug || "",
+                row.artist?.name || "",
+              ].join(" "))
+                .replace(/[^a-z0-9\\u0600-\\u06FF\\s]/gi, " ")
+                .split(/\\s+/)
+                .filter(Boolean)
+            );
+            return meaningfulTokens.every(token => searchableWords.has(token));
           })
         : activeRows;
       verifiedSlugs = relevantRows.map((row: any) => String(row.slug)).filter(Boolean).slice(0, 500);
