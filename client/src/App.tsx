@@ -1,21 +1,21 @@
 import { Toaster } from "@/components/ui/sonner";
 import React from "react";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import NotFound from "@/pages/NotFound";
-import Home from "@/pages/Home";
-import SearchPage from "@/pages/SearchPage";
-import SongPage from "@/pages/SongPage";
-import KeywordPage from "@/pages/KeywordPage";
-import MediaPage from "@/pages/MediaPage";
-import ConversionPage from "@/pages/ConversionPage";
-import TrendingPage from "@/pages/TrendingPage";
-import LegalPage from "@/pages/LegalPage";
-import AdminPage from "@/pages/AdminPage";
-import LoginPage from "@/pages/LoginPage";
-import ArtistPage from "@/pages/ArtistPage";
-import ArtistsPage from "@/pages/ArtistsPage";
-import AlbumsPage from "@/pages/AlbumsPage";
-import AlbumPage from "@/pages/AlbumPage";
+const NotFound = React.lazy(() => import("@/pages/NotFound"));
+const Home = React.lazy(() => import("@/pages/Home"));
+const SearchPage = React.lazy(() => import("@/pages/SearchPage"));
+const SongPage = React.lazy(() => import("@/pages/SongPage"));
+const KeywordPage = React.lazy(() => import("@/pages/KeywordPage"));
+const MediaPage = React.lazy(() => import("@/pages/MediaPage"));
+const ConversionPage = React.lazy(() => import("@/pages/ConversionPage"));
+const TrendingPage = React.lazy(() => import("@/pages/TrendingPage"));
+const LegalPage = React.lazy(() => import("@/pages/LegalPage"));
+const AdminPage = React.lazy(() => import("@/pages/AdminPage"));
+const LoginPage = React.lazy(() => import("@/pages/LoginPage"));
+const ArtistPage = React.lazy(() => import("@/pages/ArtistPage"));
+const ArtistsPage = React.lazy(() => import("@/pages/ArtistsPage"));
+const AlbumsPage = React.lazy(() => import("@/pages/AlbumsPage"));
+const AlbumPage = React.lazy(() => import("@/pages/AlbumPage"));
 import { Route, Switch, Link } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -80,7 +80,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
   </div>;
 }
 
-function Router() { return <PublicLayout><Switch>
+function Router() { return <PublicLayout><React.Suspense fallback={<div role="status" aria-live="polite" className="mx-auto max-w-6xl px-5 py-12 text-center text-sm text-[#81768f]">جاري التحميل...</div>}><Switch>
   <Route path="/" component={Home} />
   <Route path="/search" component={SearchPage} />
   <Route path="/s/:slug" component={KeywordPage} />
@@ -99,7 +99,7 @@ function Router() { return <PublicLayout><Switch>
   <Route path="/login" component={LoginPage} />
   <Route path="/admin" component={AdminPage} />
   <Route component={NotFound} />
-</Switch></PublicLayout>; }
+</Switch></React.Suspense></PublicLayout>; }
 
 export default function App() {
   return <ErrorBoundary><ThemeProvider defaultTheme="light" switchable><TooltipProvider><Toaster /><Router /></TooltipProvider></ThemeProvider></ErrorBoundary>;
