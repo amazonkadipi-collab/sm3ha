@@ -302,3 +302,36 @@ html, body { background: #fff; }
   .reference-v1-meta { margin-top: 1.5rem; }
   .reference-v1-downloads { margin: 1.3rem 0; }
 }
+
+/* Exact v1 reference refinements: separated search controls, unified media panel, and footer. */
+.reference-search { gap: 10px; padding: 0; border: 0; background: transparent; box-shadow: none; }
+.reference-search input { min-height: 49px; border: 1px solid #c9d0cf; border-radius: 3px; background: #fff; }
+.reference-search button { flex: 0 0 52px; min-height: 49px; padding: 0 .5rem; border-radius: 3px; background: #455e60; }
+.reference-search button:hover { background: #354b4d; }
+.reference-mark .mark-orbit { grid-row: auto; }
+.reference-mark .mark-orbit, .reference-media-brand span { font-size: 1.05rem; }
+.reference-top-logo { display: inline-flex; align-items: center; gap: .18rem; }
+.reference-top-logo::after { content: "▶"; display: inline-grid; place-items: center; width: 1.15rem; height: 1.15rem; border: 1px solid #c1e0d0; border-radius: 50%; color: #c1e0d0; font-size: .55rem; }
+.reference-results-title { padding: .25rem .2rem .8rem; margin: 0 0 .65rem; border-radius: 0; background: transparent; color: #263638; text-align: center; font-family: "Cairo", sans-serif; font-size: 1.35rem; font-weight: 500; }
+.reference-media-search-wrap { width: min(1140px, calc(100% - 32px)); margin: 16px auto 0; padding: 18px 18px 0; border: 1px solid #8b9d9b; border-bottom: 0; border-radius: 4px 4px 0 0; background: #eff3f3; }
+.reference-media-search-wrap + .reference-page { margin-top: 0; border-top: 0; border-radius: 0 0 4px 4px; padding-top: 0; }
+.reference-media-brand { margin: .1rem auto 1rem; }
+.reference-media-brand strong { font-size: 2.65rem; }
+.reference-v1-downloads a:first-child { align-self: center; }
+.reference-v1-downloads a:nth-child(2) { align-self: flex-end; }
+.reference-v1-downloads:has(> a:only-child) { align-items: center; }
+.reference-footer { margin-top: auto; }
+.reference-footer-card { display: block; width: min(1140px, calc(100% - 32px)); margin: 0 auto 12px; padding: .55rem 1rem .45rem; border-radius: 4px; background: #c2dddd; color: #526b6b; box-shadow: 0 2px 4px rgba(35,48,50,.14); text-align: center; font-size: .72rem; line-height: 1.75; }
+.reference-footer-card nav { display: flex; justify-content: center; gap: .3rem; }
+.reference-footer-card p { margin: 0; color: #354b4a; }
+@media (max-width: 620px) {
+  .reference-search { gap: 7px; }
+  .reference-search input { min-height: 44px; padding: .55rem .65rem; font-size: .82rem; }
+  .reference-search button { flex-basis: 48px; min-height: 44px; font-size: .78rem; }
+  .reference-media-search-wrap { width: calc(100% - 16px); margin-top: 8px; padding: 12px 9px 0; }
+  .reference-media-search-wrap + .reference-page { margin-top: 0; }
+  .reference-media-brand { margin-bottom: .75rem; }
+  .reference-media-brand strong { font-size: 1.9rem; }
+  .reference-v1-downloads a:nth-child(2) { align-self: stretch; }
+  .reference-footer-card { width: calc(100% - 16px); }
+}
