@@ -39,7 +39,8 @@ describe("SEO and reference workflow contracts", () => {
     const staticRoutes = read("server/static.ts");
     expect(staticRoutes).toContain("indexable = artist.songs.length >= 3");
     expect(staticRoutes).toContain('rendered.indexable === false ? "noindex, follow" : "index, follow"');
-    expect(staticRoutes).toContain("qualifyingSongs.length >= 3");
+    const supabase = read("server/supabase.ts");
+    expect(supabase).toContain("qualifyingSongs.length >= 3");
   });
 
 
