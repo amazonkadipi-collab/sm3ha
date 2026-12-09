@@ -1,11 +1,48 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { mapSupabaseSong } from "./supabase";
 
 const root = resolve(import.meta.dirname, "..");
 const read = (relative: string) => readFileSync(resolve(root, relative), "utf8");
 
 describe("SEO and reference workflow contracts", () => {
+  it("maps Supabase artist and album joins to the song's canonical internal links", () => {
+    const song = mapSupabaseSong({
+      id: "song-1",
+      title: "Derniere Danse",
+      slug: "indila-derniere-danse",
+      provider_video_id: "video123",
+      artists: { name: "Indila", slug: "indila" },
+      albums: { title: "Mini World" },
+      rights_status: "metadata_only",
+      status: "active",
+    });
+
+    expect(song.artist).toBe("Indila");
+    expect(song.artistSlug).toBe("indila");
+    expect(song.album).toBe("Mini World");
+
+    const arrayJoin = mapSupabaseSong({
+      id: "song-2",
+      title: "Song",
+      slug: "artist-song",
+      provider_video_id: "video456",
+      artists: [{ name: "Artist", slug: "artist" }],
+      albums: [{ title: "Album" }],
+    });
+    expect(arrayJoin.artistSlug).toBe("artist");
+    expect(arrayJoin.album).toBe("Album");
+  });
+
+  it("keeps thin artist detail pages out of indexable output", () => {
+    const staticRoutes = read("server/static.ts");
+    expect(staticRoutes).toContain("indexable = artist.songs.length >= 3");
+    expect(staticRoutes).toContain('rendered.indexable === false ? "noindex, follow" : "index, follow"');
+    expect(staticRoutes).toContain("qualifyingSongs.length >= 3");
+  });
+
+
   it("keeps SEO metadata and page workflows aligned with current routes", () => {
     const seo = read("client/src/lib/seo.ts");
     const home = read("client/src/pages/Home.tsx");
