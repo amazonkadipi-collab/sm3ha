@@ -356,7 +356,14 @@ export async function listKeywordsForSong(songSlug: string, limit = 8) {
     .order("updated_at", { ascending: false })
     .limit(safeLimit);
   if (error) { console.warn("[Supabase] related keyword lookup failed:", error.message); return []; }
-  return data ?? [];
+  const genericTokens = new Set(["official", "lyric", "lyrics", "video", "music", "audio", "mp3", "mp4", "song", "songs", "full", "live", "new", "remix", "cover", "channel", "topic", "2024", "2025", "2026", "تحميل", "تنزيل", "اغاني", "اغنيه", "جديد", "جديده", "فيديو", "موسيقي", "موسيقى", "كلمات", "حالات", "واتس", "ترند", "تيك", "توك", "كليب", "لايف", "رسمي"]);
+  const allowedCategoryPhrases = new Set(["اغاني", "اغاني جديد", "اغاني جديده", "اغاني عربيه", "اغاني مغربيه", "اغاني راي", "اغاني خليجيه", "اغاني مصريه", "اغاني جزائريه", "اغاني تونسيه", "اغاني عراقيه", "اغاني سودانيه", "اغاني شعبيه", "اغاني قديمه", "حالات واتس"]);
+  return (data ?? []).filter((item: any) => {
+    const normalized = normalizeArabic(item.query ?? "").trim();
+    if (allowedCategoryPhrases.has(normalized)) return true;
+    const tokens = normalized.split(/\\s+/).filter(Boolean);
+    return tokens.length > 0 && tokens.some(token => !genericTokens.has(token));
+  }).slice(0, safeLimit);
 }
 export async function setCatalogKeywordIndexable(slug: string, indexable: boolean) {
   const supabase = getSupabaseAdmin();
