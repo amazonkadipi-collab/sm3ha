@@ -2,12 +2,22 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { mapSupabaseSong } from "./supabase";
-import { mergeKeywordResultSlugs } from "./catalog";
+import { isIndexableKeywordQuery, mergeKeywordResultSlugs } from "./catalog";
 
 const root = resolve(import.meta.dirname, "..");
 const read = (relative: string) => readFileSync(resolve(root, relative), "utf8");
 
 describe("SEO and reference workflow contracts", () => {
+  it("excludes generic metadata-only keyword pages but preserves real music intents", () => {
+    expect(isIndexableKeywordQuery("official lyric video")).toBe(false);
+    expect(isIndexableKeywordQuery("film")).toBe(false);
+    expect(isIndexableKeywordQuery("اغاني جديده")).toBe(true);
+    expect(isIndexableKeywordQuery("عمرو دياب")).toBe(true);
+    const staticRoutes = read("server/static.ts");
+    expect(staticRoutes).toContain("isIndexableKeywordQuery(searchQuery) && songs.length >= 3");
+  });
+
+
   it("applies song sitemap offsets after filtering eligible music rows", () => {
     const supabase = read("server/supabase.ts");
     expect(supabase).toContain("const required = safeOffset + safeLimit");

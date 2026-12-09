@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { createHash } from "node:crypto";
-import { createOpaqueToken, isLikelyMusicTitle, makeSlug, mergeKeywordResultSlugs, normalizeArabic } from "./catalog";
+import { createOpaqueToken, isIndexableKeywordQuery, isLikelyMusicTitle, makeSlug, mergeKeywordResultSlugs, normalizeArabic } from "./catalog";
 import type { CatalogSong } from "./catalog";
 
 let client: SupabaseClient | null = null;
@@ -235,7 +235,7 @@ async function saveKeyword(supabase: SupabaseClient, query: string, resultSlugs:
     .filter(token => token.length >= 2 && !genericTokens.has(token));
   let indexable = false;
   let verifiedSlugs = mergedSlugs;
-  if (mergedSlugs.length >= 3) {
+  if (isIndexableKeywordQuery(normalizedQuery) && mergedSlugs.length >= 3) {
     const { data: matchedRows, error: relevanceError } = await supabase
       .from("songs")
       .select("slug,title,normalized_title,artist:artists(name)")
@@ -339,7 +339,7 @@ export async function listCatalogKeywords(limit = 20) {
 
 export async function findCatalogKeyword(slug: string) {
   const supabase = getSupabaseAdmin(); if (!supabase) return null;
-  const { data, error } = await supabase.from("catalog_keywords").select("query,slug,title,result_count,result_slugs,status,indexable").eq("slug", slug).eq("status", "active").eq("indexable", true).maybeSingle();
+  const { data, error } = await supabase.from("catalog_keywords").select("query,slug,title,result_count,result_slugs,status,indexable").eq("slug", slug).eq("status", "active").maybeSingle();
   if (error) { console.warn("[Supabase] keyword lookup failed:", error.message); return null; } return data;
 }
 
@@ -378,13 +378,15 @@ export async function listSitemapKeywords(offset = 0, limit = 1000) {
   const safeLimit = Math.min(Math.max(Math.trunc(limit), 1), 1000);
   const safeOffset = Math.max(Math.trunc(offset), 0);
   const { data, error } = await supabase.from("catalog_keywords").select("slug,updated_at").eq("status", "active").eq("indexable", true).order("updated_at", { ascending: false }).range(safeOffset, safeOffset + safeLimit - 1);
-  if (error) { console.warn("[Supabase] sitemap keyword query failed:", error.message); return []; } return data ?? [];
+  if (error) { console.warn("[Supabase] sitemap keyword query failed:", error.message); return []; }
+  return data ?? [];
 }
 
 export async function countIndexableKeywords() {
   const supabase = getSupabaseAdmin(); if (!supabase) return 0;
   const { count, error } = await supabase.from("catalog_keywords").select("id", { count: "exact", head: true }).eq("status", "active").eq("indexable", true);
-  if (error) { console.warn("[Supabase] keyword count failed:", error.message); return 0; } return count ?? 0;
+  if (error) { console.warn("[Supabase] keyword count failed:", error.message); return 0; }
+  return count ?? 0;
 }
 
 export async function updateSupabaseSongStatus(slug: string, status: "available" | "removed") {

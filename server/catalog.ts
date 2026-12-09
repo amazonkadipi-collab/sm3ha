@@ -42,6 +42,16 @@ export function isLikelyMusicTitle(title: string, artist = "") {
   return !blocked.some(pattern => pattern.test(value));
 }
 
+const genericKeywordTokens = new Set(["official", "lyric", "lyrics", "video", "music", "audio", "mp3", "mp4", "song", "songs", "full", "live", "new", "remix", "cover", "channel", "topic", "2024", "2025", "2026", "download", "film", "movie", "episode", "trailer", "teaser", "series", "documentary", "podcast", "tutorial", "gameplay", "vlog", "news", "review", "reaction", "short", "shorts", "تحميل", "تنزيل", "اغاني", "اغنيه", "جديد", "جديده", "فيديو", "موسيقي", "كلمات", "حالات", "واتس", "ترند", "تيك", "توك", "كليب", "لايف", "رسمي", "فيلم", "افلام", "مسلسل"]);
+const allowedGenericKeywordPhrases = new Set(["اغاني", "اغاني mp3", "اغاني mp4", "اغاني mp3 mp4", "اغاني جديد", "اغاني جديده", "اغاني عربيه", "اغاني مغربيه", "اغاني راي", "اغاني خليجيه", "اغاني مصريه", "اغاني جزائريه", "اغاني تونسيه", "اغاني عراقيه", "اغاني سودانيه", "اغاني شعبيه", "اغاني قديمه", "تحميل اغاني", "تحميل اغاني mp3", "تحميل اغاني mp4", "تحميل اغاني سمعها mp3", "تحميل اغنيه", "تحميل موسيقي", "تنزيل اغاني", "اغاني mp3 mp4", "حالات واتس", "فيديو كليب"]);
+
+export function isIndexableKeywordQuery(query: string) {
+  const normalized = normalizeArabic(query).replace(/\s+/g, " ").trim();
+  if (!normalized) return false;
+  if (allowedGenericKeywordPhrases.has(normalized)) return true;
+  const tokens = normalized.replace(/[^a-z0-9\u0600-\u06FF\s]/gi, " ").split(/\s+/).filter(token => token.length >= 2);
+  return tokens.length > 0 && tokens.some(token => !genericKeywordTokens.has(token));
+}
 export function mergeKeywordResultSlugs(existing: unknown, incoming: string[], limit = 500) {
   const previous = Array.isArray(existing) ? existing.map(String) : [];
   return Array.from(new Set([...previous, ...incoming])).filter(Boolean).slice(0, Math.max(1, limit));
