@@ -338,6 +338,21 @@ export async function findCatalogKeyword(slug: string) {
   if (error) { console.warn("[Supabase] keyword lookup failed:", error.message); return null; } return data;
 }
 
+export async function listKeywordsForSong(songSlug: string, limit = 8) {
+  const supabase = getSupabaseAdmin();
+  if (!supabase || !songSlug) return [];
+  const safeLimit = Math.min(Math.max(Math.trunc(limit), 1), 20);
+  const { data, error } = await supabase.from("catalog_keywords")
+    .select("query,slug")
+    .eq("status", "active")
+    .eq("indexable", true)
+    .contains("result_slugs", [songSlug])
+    .order("search_count", { ascending: false })
+    .order("updated_at", { ascending: false })
+    .limit(safeLimit);
+  if (error) { console.warn("[Supabase] related keyword lookup failed:", error.message); return []; }
+  return data ?? [];
+}
 export async function setCatalogKeywordIndexable(slug: string, indexable: boolean) {
   const supabase = getSupabaseAdmin();
   if (!supabase || !slug) return false;
