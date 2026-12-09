@@ -510,6 +510,7 @@ export function serveStatic(app: express.Express) {
     try {
       const template = await fs.promises.readFile(path.join(publicPath, "index.html"), "utf-8");
       const html = renderNotFoundShell(req, template).html
+        .replace(/<title>[^<]*<\\/title>/i, "<title>لا توجد ألبومات متاحة حالياً | سمعها</title>")
         .replace("الصفحة غير موجودة", "لا توجد ألبومات متاحة حالياً")
         .replace("الصفحة المطلوبة غير موجودة في سمعها.", "لا توجد ألبومات منشورة في سمعها حالياً.");
       res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
