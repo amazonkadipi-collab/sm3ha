@@ -351,7 +351,7 @@ export async function listKeywordsForSong(songSlug: string, limit = 8) {
     .select("query,slug")
     .eq("status", "active")
     .eq("indexable", true)
-    .contains("result_slugs", [songSlug])
+    .filter("result_slugs", "cs", JSON.stringify([songSlug]))
     .order("search_count", { ascending: false })
     .order("updated_at", { ascending: false })
     .limit(safeLimit);

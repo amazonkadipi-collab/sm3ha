@@ -11,10 +11,13 @@ describe("SEO and reference workflow contracts", () => {
   it("links song detail pages to relevant indexable keyword pages", () => {
     const supabase = read("server/supabase.ts");
     const staticRoutes = read("server/static.ts");
-    expect(supabase).toContain('.contains("result_slugs", [songSlug])');
+    expect(supabase).toContain('.filter("result_slugs", "cs", JSON.stringify([songSlug]))');
     expect(supabase).toContain('.eq("indexable", true)');
     expect(supabase).toContain("searchableWords.has(token)");
     expect(staticRoutes).toContain("listKeywordsForSong(song.slug, 8)");
+    const catalog = read("server/catalog.ts");
+    expect(catalog).toContain("normalizeArabic(`${title} ${artist}`)");
+    expect(catalog).toContain("youtube downloader");
     expect(staticRoutes).toContain('aria-label="عمليات بحث مرتبطة"');
   });
 
