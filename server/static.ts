@@ -379,11 +379,107 @@ async function renderTrendingShell(req: express.Request, template: string) {
   return { status: 200, html };
 }
 
+
+async function renderHomeShell(req: express.Request, template: string) {
+  // Render real, indexable keyword links into the initial HTML response.
+  // If Supabase is temporarily unavailable, keep the search form and core page
+  // useful without inventing archive URLs or placeholder content.
+  const rows = (await listCatalogKeywords(50)) ?? [];
+  const seen = new Set<string>();
+  const items = rows.filter((item: any) => {
+    const query = String(item?.query ?? "").trim();
+    const slug = String(item?.slug ?? "").trim();
+    if (!query || !slug || Number(item?.result_count ?? 0) < 3 || seen.has(slug)) return false;
+    seen.add(slug);
+    return true;
+  }).slice(0, 50);
+
+  const title = "سمعها - تحميل وإستماع أغاني";
+  const description = "إبحث عن أغنية أو ألبوم أو فنان، واكتشف نتائج الموسيقى والفيديوهات وروابط المشاهدة المتاحة عبر سمعها.";
+  const canonical = absoluteUrl(req, "/");
+  const links = items.map((item: any) =>
+    '<a class="reference-list-item" href="/s/' + encodeURIComponent(String(item.slug)) +
+    '" title="' + escapeHtml(String(item.query)) + '"><span aria-hidden="true">♫</span>' +
+    escapeHtml(String(item.query)) + '</a>'
+  ).join("");
+  const content = '<main dir="rtl" class="reference-home mx-auto max-w-[1080px] px-4 pb-10 pt-3 sm:px-8">' +
+    '<section class="reference-hero"><div class="reference-mark"><span class="mark-orbit">♫</span><strong>سمعها</strong><small>إكتشف وإبحث</small></div>' +
+    '<form action="/search" method="get" class="reference-search" role="search"><input name="q" type="search" placeholder="إبحث عن اغنية او البوم او فنان" aria-label="إبحث عن اغنية او البوم او فنان" required maxlength="120" /><button type="submit">بحث</button></form></section>' +
+    '<section class="reference-list" aria-label="كلمات البحث"><div class="reference-list-heading">سمعها</div>' +
+    (links || '<p>ابحث عن أغنية أو ألبوم أو فنان لاكتشاف النتائج الموسيقية المتاحة.</p>') +
+    '</section></main>';
+
+  const jsonLd = JSON.stringify({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        name: "سمعها",
+        url: canonical,
+        inLanguage: "ar-MA",
+        potentialAction: {
+          "@type": "SearchAction",
+          target: { "@type": "EntryPoint", urlTemplate: absoluteUrl(req, "/search?q={search_term_string}") },
+          "query-input": "required name=search_term_string"
+        }
+      },
+      {
+        "@type": "WebPage",
+        name: title,
+        description,
+        url: canonical,
+        inLanguage: "ar-MA",
+        isPartOf: { "@type": "WebSite", name: "سمعها", url: canonical }
+      },
+      {
+        "@type": "ItemList",
+        name: "عمليات البحث الموسيقية",
+        numberOfItems: items.length,
+        itemListElement: items.map((item: any, index: number) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: String(item.query),
+          url: absoluteUrl(req, "/s/" + encodeURIComponent(String(item.slug)))
+        }))
+      }
+    ]
+  }).replace(/</g, "\\u003c");
+
+  const html = template
+    .replace(/<html[^>]*>/i, '<html lang="ar" dir="rtl">')
+    .replace(/<title>[^<]*<\\/title>/i, '<title>' + escapeHtml(title) + '</title>')
+    .replace(/<meta name="description" content="[^"]*"/i, '<meta name="description" content="' + escapeHtml(description) + '"')
+    .replace(/<meta name="robots" content="[^"]*"/i, '<meta name="robots" content="index,follow"')
+    .replace(/<meta property="og:title" content="[^"]*"/i, '<meta property="og:title" content="' + escapeHtml(title) + '"')
+    .replace(/<meta property="og:description" content="[^"]*"/i, '<meta property="og:description" content="' + escapeHtml(description) + '"')
+    .replace(/<meta property="og:type" content="[^"]*"/i, '<meta property="og:type" content="website"')
+    .replace(/<meta property="og:locale" content="[^"]*"/i, '<meta property="og:locale" content="ar_MA"')
+    .replace(/<link rel="canonical"[^>]*>/i, '<meta property="og:url" content="' + escapeHtml(canonical) + '" /><meta name="twitter:title" content="' + escapeHtml(title) + '" /><meta name="twitter:description" content="' + escapeHtml(description) + '" /><link rel="canonical" href="' + escapeHtml(canonical) + '">')
+    .replace(/<script type="application\\/ld\\+json" data-sm3ha-seo="true">[\\s\\S]*?<\\/script>/gi, '')
+    .replace("</head>", '<script type="application/ld+json" data-sm3ha-seo="true">' + jsonLd + '</script></head>')
+    .replace('<div id="root"></div>', '<div id="root">' + content + '</div>');
+  return { status: 200, html, itemCount: items.length };
+}
+
 export function serveStatic(app: express.Express) {
   const publicPath = path.resolve(process.cwd(), "public");
   if (!fs.existsSync(publicPath)) console.error(`Could not find static directory: ${publicPath}`);
 
-  app.use(express.static(publicPath));
+  app.use(express.static(publicPath, { index: false }));
+
+
+  app.get("/", async (req, res, next) => {
+    try {
+      const template = await fs.promises.readFile(path.join(publicPath, "index.html"), "utf-8");
+      const rendered = await renderHomeShell(req, template);
+      res.setHeader("X-Robots-Tag", "index, follow");
+      res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=3600");
+      return res.status(200).type("html").send(rendered.html);
+    } catch (error) {
+      console.warn("[SEO] homepage server render failed:", error);
+      return next(error);
+    }
+  });
 
   app.get("/media", async (req, res, next) => {
     try {
