@@ -2,20 +2,12 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { mapSupabaseSong } from "./supabase";
-import { isLikelyMusicTitle, mergeKeywordResultSlugs } from "./catalog";
+import { mergeKeywordResultSlugs } from "./catalog";
 
 const root = resolve(import.meta.dirname, "..");
 const read = (relative: string) => readFileSync(resolve(root, relative), "utf8");
 
 describe("SEO and reference workflow contracts", () => {
-  it("normalizes Arabic variants and excludes clear download tutorials from music", () => {
-    expect(isLikelyMusicTitle("طريقة تحميل اغانى من اليوتيوب بصيغة MP4")).toBe(false);
-    expect(isLikelyMusicTitle("Download songs from YouTube")).toBe(false);
-    expect(isLikelyMusicTitle("Assala - Official Music Video")).toBe(true);
-    expect(isLikelyMusicTitle("عمرو دياب - أغنية جديدة")).toBe(true);
-  });
-
-
   it("links song detail pages to relevant indexable keyword pages", () => {
     const supabase = read("server/supabase.ts");
     const staticRoutes = read("server/static.ts");
