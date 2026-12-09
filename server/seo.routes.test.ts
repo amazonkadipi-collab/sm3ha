@@ -8,6 +8,14 @@ const root = resolve(import.meta.dirname, "..");
 const read = (relative: string) => readFileSync(resolve(root, relative), "utf8");
 
 describe("SEO and reference workflow contracts", () => {
+  it("applies song sitemap offsets after filtering eligible music rows", () => {
+    const supabase = read("server/supabase.ts");
+    expect(supabase).toContain("const required = safeOffset + safeLimit");
+    expect(supabase).toContain("eligible.push(...rows.filter");
+    expect(supabase).toContain("return eligible.slice(safeOffset, required)");
+  });
+
+
   it("links song detail pages to relevant indexable keyword pages", () => {
     const supabase = read("server/supabase.ts");
     const staticRoutes = read("server/static.ts");

@@ -417,14 +417,27 @@ export async function listSitemapSongs(offset = 0, limit = 1000) {
   if (!supabase) return [];
   const safeLimit = Math.min(Math.max(Math.trunc(limit), 1), 1000);
   const safeOffset = Math.max(Math.trunc(offset), 0);
-  const { data, error } = await supabase.from("songs")
-    .select("slug,title,updated_at,created_at,rights_status,artist:artists(name)")
-    .eq("status", "active")
-    .neq("rights_status", "demo")
-    .order("updated_at", { ascending: false })
-    .range(safeOffset, safeOffset + safeLimit - 1);
-  if (error) { console.warn("[Supabase] sitemap song query failed:", error.message); return []; }
-  return (data ?? []).filter((row: any) => isLikelyMusicTitle(row.title ?? "", row.artist?.name ?? ""));
+  const required = safeOffset + safeLimit;
+  const eligible: Array<{ slug: string; updated_at: string; created_at: string }> = [];
+  let rawOffset = 0;
+
+  // Filter eligible songs before applying the sitemap offset. Filtering only
+  // after range() can skip valid songs and make later sitemap chunks incomplete.
+  while (eligible.length < required) {
+    const { data, error } = await supabase.from("songs")
+      .select("slug,title,updated_at,created_at,rights_status,artist:artists(name)")
+      .eq("status", "active")
+      .neq("rights_status", "demo")
+      .order("updated_at", { ascending: false })
+      .range(rawOffset, rawOffset + 999);
+    if (error) { console.warn("[Supabase] sitemap song query failed:", error.message); return eligible.slice(safeOffset, required); }
+    const rows = data ?? [];
+    eligible.push(...rows.filter((row: any) => isLikelyMusicTitle(row.title ?? "", row.artist?.name ?? ""))
+      .map((row: any) => ({ slug: row.slug, updated_at: row.updated_at, created_at: row.created_at })));
+    if (rows.length < 1000) break;
+    rawOffset += rows.length;
+  }
+  return eligible.slice(safeOffset, required);
 }
 
 export async function countIndexableSongs() {
