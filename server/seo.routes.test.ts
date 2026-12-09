@@ -7,7 +7,15 @@ import { isLikelyMusicTitle, mergeKeywordResultSlugs } from "./catalog";
 const root = resolve(import.meta.dirname, "..");
 const read = (relative: string) => readFileSync(resolve(root, relative), "utf8");
 
-describe("SEO and reference workflow contracts", () => {\n  it("normalizes Arabic variants and excludes clear download tutorials from music", () => {\n    expect(isLikelyMusicTitle("طريقة تحميل اغانى من اليوتيوب بصيغة MP4")).toBe(false);\n    expect(isLikelyMusicTitle("Download songs from YouTube")).toBe(false);\n    expect(isLikelyMusicTitle("Assala - Official Music Video")).toBe(true);\n    expect(isLikelyMusicTitle("عمرو دياب - أغنية جديدة")).toBe(true);\n  });\n\n
+describe("SEO and reference workflow contracts", () => {
+  it("normalizes Arabic variants and excludes clear download tutorials from music", () => {
+    expect(isLikelyMusicTitle("طريقة تحميل اغانى من اليوتيوب بصيغة MP4")).toBe(false);
+    expect(isLikelyMusicTitle("Download songs from YouTube")).toBe(false);
+    expect(isLikelyMusicTitle("Assala - Official Music Video")).toBe(true);
+    expect(isLikelyMusicTitle("عمرو دياب - أغنية جديدة")).toBe(true);
+  });
+
+
   it("links song detail pages to relevant indexable keyword pages", () => {
     const supabase = read("server/supabase.ts");
     const staticRoutes = read("server/static.ts");
