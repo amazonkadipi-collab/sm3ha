@@ -60,7 +60,6 @@ export default function MediaPage() {
           <div className="mt-8 h-10 w-44 rounded bg-[#e8eeeb]" />
         </section>
       </main>
-      <MediaFooter />
     </>;
   }
 
@@ -71,7 +70,6 @@ export default function MediaPage() {
         <p className="serif text-4xl text-[#344d49]">الرابط غير صالح أو منتهي</p>
         <Link href="/" className="mt-4 inline-block font-bold text-[#527566]">العودة للرئيسية</Link>
       </main>
-      <MediaFooter />
     </>;
   }
 
