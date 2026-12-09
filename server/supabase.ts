@@ -339,7 +339,7 @@ export async function listCatalogKeywords(limit = 20) {
 
 export async function findCatalogKeyword(slug: string) {
   const supabase = getSupabaseAdmin(); if (!supabase) return null;
-  const { data, error } = await supabase.from("catalog_keywords").select("query,slug,title,result_count,result_slugs,status,indexable").eq("slug", slug).eq("status", "active").eq("indexable", true).maybeSingle();
+  const { data, error } = await supabase.from("catalog_keywords").select("query,slug,title,result_count,result_slugs,status,indexable").eq("slug", slug).eq("status", "active").maybeSingle();
   if (error) { console.warn("[Supabase] keyword lookup failed:", error.message); return null; } return data;
 }
 
