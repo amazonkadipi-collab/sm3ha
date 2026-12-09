@@ -1,3 +1,4 @@
+import { REFERENCE_LOGO } from "@shared/referenceLogo";
 import { Toaster } from "@/components/ui/sonner";
 import React from "react";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -55,7 +56,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
   return <div className="sm3ha-shell min-h-screen flex flex-col">
     <header className="reference-top-header shrink-0" dir="rtl">
       <div className="reference-top-header-inner">
-        <Link href="/" className="reference-top-logo" aria-label="سمعها - الرئيسية">سمعها</Link>
+        <Link href="/" className="reference-top-logo" aria-label="سمعها - الرئيسية"><img className="reference-logo-image reference-logo-header" src={REFERENCE_LOGO} alt="سمعها" /></Link>
         <nav className="reference-top-nav" aria-label="التنقل الرئيسي">
           <Link href="/" className="reference-top-link">الرئيسية</Link>
           <Link href="/trending" className="reference-top-link">جديد البحث</Link>
