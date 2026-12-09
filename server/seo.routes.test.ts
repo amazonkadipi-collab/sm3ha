@@ -12,6 +12,8 @@ describe("SEO and reference workflow contracts", () => {
     const supabase = read("server/supabase.ts");
     const staticRoutes = read("server/static.ts");
     expect(supabase).toContain('.filter("result_slugs", "cs", JSON.stringify([songSlug]))');
+    expect(supabase).toContain("allowedCategoryPhrases");
+    expect(supabase).toContain("genericTokens.has(token)");
     expect(supabase).toContain('.eq("indexable", true)');
     expect(supabase).toContain("searchableWords.has(token)");
     expect(staticRoutes).toContain("listKeywordsForSong(song.slug, 8)");
