@@ -564,3 +564,16 @@ html, body, .sm3ha-shell { background: #fff; color: #263638; }
   .reference-v1-disclaimer { margin-top: 20px; }
   .reference-footer-card { width: calc(100% - 16px); }
 }
+
+/* Final icon and spacing details from the supplied result-page screenshot. */
+.reference-media-row h2 { display: flex; align-items: center; justify-content: flex-start; gap: 5px; direction: rtl; }
+.reference-result-youtube { flex: 0 0 auto; color: #455a5c; font-size: .95rem; line-height: 1; }
+.reference-duration-icon { color: #455a5c; font-size: 1rem; line-height: 1; }
+.reference-v1-downloads > :first-child { align-self: center; }
+.reference-v1-downloads > :nth-child(2) { align-self: flex-end; }
+.reference-v1-button[aria-disabled="true"] { cursor: not-allowed; opacity: .72; }
+.reference-v1-article a { color: #405e60; text-decoration: underline; text-underline-offset: 2px; }
+@media (max-width: 620px) {
+  .reference-v1-downloads > :first-child,
+  .reference-v1-downloads > :nth-child(2) { align-self: center; }
+}
