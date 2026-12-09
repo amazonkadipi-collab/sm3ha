@@ -364,7 +364,7 @@ export function mapSupabaseSong(row: any): CatalogSong {
   const artist = row.artist ?? (Array.isArray(row.artists) ? row.artists[0] : row.artists) ?? {};
   const album = row.album ?? (Array.isArray(row.albums) ? row.albums[0] : row.albums) ?? {};
   return {
-    id: Number(String(row.id).replace(/\\D/g, "").slice(-9) || 0),
+    id: Number(String(row.id).replace(/\D/g, "").slice(-9) || 0),
     title: row.title,
     artist: artist.name ?? row.artist_name ?? "",
     artistSlug: artist.slug ?? row.artist_slug ?? "",
