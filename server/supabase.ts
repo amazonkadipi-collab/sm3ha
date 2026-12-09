@@ -256,8 +256,8 @@ async function saveKeyword(supabase: SupabaseClient, query: string, resultSlugs:
                 row.slug || "",
                 row.artist?.name || "",
               ].join(" "))
-                .replace(/[^a-z0-9\\u0600-\\u06FF\\s]/gi, " ")
-                .split(/\\s+/)
+                .replace(/[^a-z0-9\u0600-\u06FF\s]/gi, " ")
+                .split(/\s+/)
                 .filter(Boolean)
             );
             return meaningfulTokens.every(token => searchableWords.has(token));
