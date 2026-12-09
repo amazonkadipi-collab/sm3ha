@@ -39,6 +39,11 @@ export function isLikelyMusicTitle(title: string, artist = "") {
   return !blocked.some(pattern => pattern.test(value));
 }
 
+export function mergeKeywordResultSlugs(existing: unknown, incoming: string[], limit = 500) {
+  const previous = Array.isArray(existing) ? existing.map(String) : [];
+  return Array.from(new Set([...previous, ...incoming])).filter(Boolean).slice(0, Math.max(1, limit));
+}
+
 export function createOpaqueToken(seed?: string) {
   if (seed) return `d_${createHash("sha256").update(seed).digest("hex").slice(0, 16)}`;
   return `d_${randomBytes(16).toString("hex")}`;
