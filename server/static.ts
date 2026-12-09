@@ -389,7 +389,7 @@ async function renderHomeShell(req: express.Request, template: string) {
   const items = rows.filter((item: any) => {
     const query = String(item?.query ?? "").trim();
     const slug = String(item?.slug ?? "").trim();
-    if (!query || !/[\\u0600-\\u06ff\\u0750-\\u077f\\u08a0-\\u08ff]/.test(query) || !slug || Number(item?.result_count ?? 0) < 3 || seen.has(slug)) return false;
+    if (!query || !/[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff]/.test(query) || !slug || Number(item?.result_count ?? 0) < 3 || seen.has(slug)) return false;
     seen.add(slug);
     return true;
   }).slice(0, 50);
