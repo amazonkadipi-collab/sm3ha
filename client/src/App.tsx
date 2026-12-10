@@ -1,3 +1,4 @@
+import { REFERENCE_LOGO } from "@shared/referenceLogo";
 import { Toaster } from "@/components/ui/sonner";
 import React from "react";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -55,7 +56,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
   return <div className="sm3ha-shell min-h-screen flex flex-col">
     <header className="reference-top-header shrink-0" dir="rtl">
       <div className="reference-top-header-inner">
-        <Link href="/" className="reference-top-logo" aria-label="سمعها - الرئيسية">سمعها</Link>
+        <Link href="/" className="reference-top-logo" aria-label="سمعها - الرئيسية"><img className="reference-logo-image reference-logo-header" src={REFERENCE_LOGO} alt="سمعها" /></Link>
         <nav className="reference-top-nav" aria-label="التنقل الرئيسي">
           <Link href="/" className="reference-top-link">الرئيسية</Link>
           <Link href="/trending" className="reference-top-link">جديد البحث</Link>
@@ -66,15 +67,12 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
       {children}
     </main>
     <AdBanner />
-    <footer className="shrink-0 border-t border-[#756590]/10 bg-white/90" dir="rtl">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-6 text-sm text-[#81768f]">
-        <p>© {new Date().getFullYear()} سمعها — اكتشف الموسيقى وابحث عنها بسهولة.</p>
-        <nav className="flex flex-wrap gap-x-5 gap-y-2" aria-label="روابط الموقع">
-          <Link href="/privacy" className="hover:text-[#514568]">الخصوصية</Link>
-          <Link href="/terms" className="hover:text-[#514568]">الشروط</Link>
-          <Link href="/dmca" className="hover:text-[#514568]">DMCA</Link>
-          <Link href="/contact" className="hover:text-[#514568]">اتصل بنا</Link>
+    <footer className="reference-footer shrink-0" dir="rtl">
+      <div className="reference-footer-card">
+        <nav aria-label="روابط الموقع">
+          <Link href="/dmca">DMCA</Link><span> - </span><Link href="/contact">اتصل بنا</Link><span> - </span><Link href="/">سمعها</Link>
         </nav>
+        <p>Powered By Sm3ha © {new Date().getFullYear()}</p>
       </div>
     </footer>
   </div>;
