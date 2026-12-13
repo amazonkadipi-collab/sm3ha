@@ -18,6 +18,9 @@ const escapeHtml = (value: string) => value
   .replace(/'/g, "&#39;");
 
 const getOrigin = (_req: express.Request) => PUBLIC_ORIGIN;
+const setPublicHtmlCache = (res: express.Response) => {
+  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=3600");
+};
 
 const absoluteUrl = (req: express.Request, pathname: string) =>
   new URL(pathname, getOrigin(req)).toString();
@@ -490,7 +493,7 @@ export function serveStatic(app: express.Express) {
       const template = await fs.promises.readFile(path.join(publicPath, "index.html"), "utf-8");
       const rendered = await renderHomeShell(req, template);
       res.setHeader("X-Robots-Tag", "index, follow");
-      res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=3600");
+      setPublicHtmlCache(res);
       return res.status(200).type("html").send(rendered.html);
     } catch (error) {
       console.warn("[SEO] homepage server render failed:", error);
@@ -515,6 +518,7 @@ export function serveStatic(app: express.Express) {
       const template = await fs.promises.readFile(path.join(publicPath, "index.html"), "utf-8");
       const rendered = await renderTrendingShell(req, template);
       res.setHeader("X-Robots-Tag", "index, follow");
+      setPublicHtmlCache(res);
       return res.status(200).type("html").send(rendered.html);
     } catch (error) {
       console.warn("[SEO] trending archive render failed:", error);
@@ -569,6 +573,7 @@ export function serveStatic(app: express.Express) {
           return res.status(404).type("html").send(renderNotFoundShell(req, template).html);
         }
         res.setHeader("X-Robots-Tag", rendered.indexable === false ? "noindex, follow" : "index, follow");
+        setPublicHtmlCache(res);
         return res.status(200).type("html").send(rendered.html);
       } catch (error) {
         console.warn(`[SEO] ${kind} server render failed:`, error);
@@ -610,6 +615,7 @@ export function serveStatic(app: express.Express) {
       }
 
       res.setHeader("X-Robots-Tag", rendered.indexable === false ? "noindex, follow" : "index, follow");
+      if (rendered.status === 200) setPublicHtmlCache(res);
       return res.status(rendered.status).type("html").send(rendered.html);
     } catch (error) {
       console.warn("[SEO] keyword server render failed:", error);
