@@ -556,6 +556,7 @@ export function serveStatic(app: express.Express) {
         return res.status(404).type("html").send(rendered.html);
       }
       res.setHeader("X-Robots-Tag", "index, follow");
+      setPublicHtmlCache(res);
       return res.status(200).type("html").send(rendered.html);
     } catch (error) {
       console.warn("[SEO] artists archive render failed:", error);
